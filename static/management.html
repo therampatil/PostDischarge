@@ -1,0 +1,3763 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aarogya Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a0a0a;
+        --card: #141414;
+        --text: #f5f5f5;
+        --muted: #9a9a9a;
+        --border: #262626;
+        --accent: #e8341a;
+        --green: #10b981;
+        --yellow: #f59e0b;
+        --blue: #3b82f6;
+        --danger: #ef4444;
+        --overlay: rgba(0, 0, 0, 0.72);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+
+      .app {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px 16px 40px;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+
+      .logo {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: 0.2px;
+      }
+
+      .status-badge {
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 999px;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .status-ok {
+        color: #8ff5c8;
+        border-color: #1f4e3a;
+      }
+      .status-bad {
+        color: #ffb4a8;
+        border-color: #5b211a;
+      }
+
+      .top-nav {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        border-bottom: 1px solid #202020;
+        margin-bottom: 18px;
+        padding: 0 2px;
+      }
+
+      .nav-tab {
+        border: none;
+        background: none;
+        color: #8b8b8b;
+        padding: 10px 0;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+      }
+
+      .nav-tab.active {
+        color: #fff;
+        border-bottom-color: var(--accent);
+      }
+
+      .offline-banner {
+        display: none;
+        margin-bottom: 18px;
+        border: 1px solid #5b211a;
+        background: #2a0e0a;
+        color: #ffb4a8;
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .view.hidden {
+        display: none;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .title-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+        gap: 12px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+      }
+
+      .breadcrumb {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 10px;
+      }
+
+      .btn {
+        border: 1px solid var(--border);
+        background: #1a1a1a;
+        color: var(--text);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          transform 0.16s ease,
+          opacity 0.16s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+      }
+      .btn:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn-red {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      .btn-call {
+        background: #e8341a;
+        border-color: #e8341a;
+        color: #fff;
+      }
+
+      .btn-call:hover {
+        background: #c92c15;
+        border-color: #c92c15;
+      }
+      .btn-call-success {
+        background: #10b981;
+        border-color: #10b981;
+        color: #fff;
+      }
+
+      .btn-stop {
+        background: #2a1211;
+        border-color: #5d201b;
+        color: #ffb4a8;
+      }
+
+      .btn-outline-green {
+        background: transparent;
+        border-color: #2f6e4e;
+        color: #9cf4cc;
+      }
+
+      .btn-soft {
+        background: #1a1a1a;
+        border-color: #333;
+        color: #e8e8e8;
+      }
+
+      .btn-inline {
+        padding: 7px 10px;
+        font-size: 12px;
+        border-radius: 8px;
+        white-space: nowrap;
+      }
+
+      .btn.loading {
+        position: relative;
+        color: transparent !important;
+      }
+
+      .btn.loading::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 14px;
+        height: 14px;
+        margin: -7px 0 0 -7px;
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .doctor-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .doctor-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        min-height: 210px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .doctor-name {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 700;
+      }
+
+      .doctor-line {
+        color: var(--muted);
+        margin-top: 7px;
+        font-size: 14px;
+        word-break: break-word;
+      }
+
+      .doctor-foot {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #cacaca;
+        font-size: 14px;
+      }
+
+      .link-btn {
+        border: none;
+        background: none;
+        color: #ff7a66;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 0;
+        font-size: 14px;
+      }
+
+      .empty-state {
+        min-height: 280px;
+        border: 1px dashed #2e2e2e;
+        background: #111;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 14px;
+        color: var(--muted);
+        text-align: center;
+        padding: 20px;
+      }
+
+      .table-wrap {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 980px;
+      }
+
+      th,
+      td {
+        padding: 12px;
+        border-bottom: 1px solid #1f1f1f;
+        text-align: left;
+        vertical-align: middle;
+        font-size: 13px;
+      }
+
+      th {
+        color: #b8b8b8;
+        background: #121212;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        font-size: 11px;
+      }
+
+      tr.low-row {
+        border-left: 3px solid var(--green);
+      }
+      tr.medium-row {
+        border-left: 3px solid var(--yellow);
+      }
+      tr.high-row {
+        border-left: 3px solid var(--accent);
+      }
+
+      .lang-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        font-size: 12px;
+        padding: 5px 9px;
+        border: 1px solid #2f2f2f;
+        background: #1a1a1a;
+        white-space: nowrap;
+      }
+
+      .progress-wrap {
+        min-width: 155px;
+      }
+      .progress-track {
+        margin-top: 6px;
+        width: 100%;
+        height: 8px;
+        border-radius: 999px;
+        background: #262626;
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #e8341a, #ff624a);
+        width: 0;
+      }
+
+      .actions {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+      }
+
+      .skeleton {
+        position: relative;
+        overflow: hidden;
+        background: #1b1b1b;
+        border-color: #252525;
+      }
+
+      .skeleton::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -150%;
+        width: 140%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.06),
+          transparent
+        );
+        animation: shimmer 1.2s infinite;
+      }
+
+      @keyframes shimmer {
+        100% {
+          left: 140%;
+        }
+      }
+
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: var(--overlay);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 30;
+        padding: 16px;
+      }
+
+      .modal {
+        width: 100%;
+        max-width: 540px;
+        background: #111;
+        border: 1px solid #2a2a2a;
+        border-radius: 14px;
+        padding: 18px;
+        max-height: calc(100vh - 40px);
+        overflow: auto;
+      }
+
+      .modal.modal-wide {
+        max-width: 700px;
+      }
+      .modal.modal-large {
+        max-width: 750px;
+      }
+
+      .modal h2 {
+        margin: 0 0 14px;
+        font-size: 22px;
+      }
+
+      .modal form {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .schedule-toggle {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .toggle-btn {
+        border: 1px solid #2f2f2f;
+        background: #181818;
+        color: #bdbdbd;
+        border-radius: 10px;
+        padding: 10px 8px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .toggle-btn.active {
+        background: #f5f5f5;
+        color: #0a0a0a;
+        border-color: #f5f5f5;
+      }
+
+      .info-box {
+        border: 1px solid #2a2a2a;
+        background: #171717;
+        border-radius: 10px;
+        padding: 10px;
+        color: #cacaca;
+        font-size: 13px;
+        line-height: 1.45;
+        white-space: pre-line;
+      }
+
+      .daily-warning {
+        border: 1px solid #3a3a3a;
+        background: #191919;
+        border-radius: 10px;
+        padding: 10px;
+        color: #cecece;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+
+      .danger-link {
+        border: none;
+        background: none;
+        color: #ff9385;
+        font-size: 13px;
+        padding: 0;
+        margin-top: 6px;
+        cursor: pointer;
+        font-weight: 700;
+        text-decoration: underline;
+      }
+
+      .daily-lastcall {
+        color: #9cf4cc;
+        font-weight: 600;
+      }
+
+      .field label {
+        display: block;
+        margin-bottom: 6px;
+        color: #bbb;
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .field input,
+      .field select {
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid #2f2f2f;
+        background: #181818;
+        color: #fff;
+        padding: 10px 11px;
+        font-size: 14px;
+        outline: none;
+      }
+
+      .readonly-block {
+        border: 1px solid #2a2a2a;
+        background: #151515;
+        border-radius: 10px;
+        padding: 10px 12px;
+        color: #afafaf;
+        font-size: 13px;
+      }
+
+      .readonly-block strong {
+        color: #d0d0d0;
+      }
+
+      .field input.invalid,
+      .field select.invalid {
+        border-color: #8b2d20;
+        box-shadow: 0 0 0 1px #8b2d20;
+      }
+
+      .modal-actions {
+        margin-top: 8px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+
+      .error-text {
+        color: #ffaa9c;
+        min-height: 18px;
+        font-size: 13px;
+        margin-top: 2px;
+        white-space: pre-line;
+      }
+
+      .doctor-context {
+        margin: -6px 0 10px;
+        color: #afafaf;
+        font-size: 14px;
+      }
+
+      .history-loading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #bdbdbd;
+        font-size: 14px;
+        padding: 10px 0;
+      }
+
+      .spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.25);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      .history-list {
+        display: grid;
+        gap: 10px;
+        margin-top: 6px;
+      }
+
+      .history-item {
+        border: 1px solid #2a2a2a;
+        border-radius: 10px;
+        background: #151515;
+        padding: 12px;
+      }
+
+      .history-head {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+
+      .history-line {
+        color: #b6b6b6;
+        font-size: 13px;
+        margin-top: 4px;
+      }
+
+      .history-tabs {
+        display: inline-flex;
+        border: 1px solid #2e2e2e;
+        border-radius: 9px;
+        overflow: hidden;
+        margin-bottom: 10px;
+      }
+
+      .history-tab-btn {
+        border: none;
+        background: #181818;
+        color: #afafaf;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 7px 11px;
+        cursor: pointer;
+      }
+
+      .history-tab-btn.active {
+        background: #f2f2f2;
+        color: #101010;
+      }
+
+      .summary-card {
+        border: 1px solid #2a2a2a;
+        background: #181818;
+        border-radius: 10px;
+        padding: 10px;
+        color: #d6d6d6;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .summary-title {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .summary-section {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #2a2a2a;
+      }
+
+      .risk-meter {
+        width: 100%;
+        height: 10px;
+        background: #2b2b2b;
+        border-radius: 999px;
+        overflow: hidden;
+        margin: 8px 0 6px;
+      }
+
+      .risk-meter-bar {
+        height: 100%;
+        width: 0;
+        transition: width 0.8s ease;
+      }
+
+      .risk-meter-bar.high {
+        background: #e8341a;
+      }
+      .risk-meter-bar.medium {
+        background: #f59e0b;
+      }
+      .risk-meter-bar.low {
+        background: #10b981;
+      }
+
+      .status-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 6px;
+        vertical-align: middle;
+      }
+
+      .status-completed {
+        background: var(--green);
+      }
+      .status-no_answer {
+        background: #9ca3af;
+      }
+      .status-sms_sent {
+        background: var(--blue);
+      }
+      .status-failed {
+        background: var(--danger);
+      }
+      .status-default {
+        background: #6b7280;
+      }
+
+      .history-divider {
+        border-top: 1px solid #2a2a2a;
+        margin: 10px 0;
+      }
+
+      .confirm-title {
+        margin: 0 0 10px;
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .confirm-sub {
+        color: #c5c5c5;
+        font-size: 14px;
+        line-height: 1.45;
+        margin-bottom: 12px;
+      }
+
+      .reports-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+
+      .reports-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .stat-card {
+        border: 1px solid #262626;
+        background: #131313;
+        border-radius: 12px;
+        padding: 12px;
+      }
+
+      .stat-label {
+        color: #a6a6a6;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 8px;
+      }
+
+      .stat-value {
+        font-size: 22px;
+        font-weight: 800;
+      }
+
+      .stat-value.high {
+        color: #ff9b8c;
+      }
+      .stat-value.medium {
+        color: #ffd07a;
+      }
+      .stat-value.low {
+        color: #93f5cc;
+      }
+
+      .reports-filters {
+        display: grid;
+        grid-template-columns: 180px 180px minmax(220px, 1fr);
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .reports-filters .field {
+        margin: 0;
+      }
+
+      .status-pill,
+      .risk-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 5px 9px;
+        border: 1px solid transparent;
+        text-transform: capitalize;
+      }
+
+      .status-pill.completed {
+        background: #123724;
+        color: #a4f7ce;
+        border-color: #1d5b3a;
+      }
+      .status-pill.no_answer {
+        background: #222b33;
+        color: #c7ced4;
+        border-color: #3a4551;
+      }
+      .status-pill.sms_reply {
+        background: #152a4a;
+        color: #b1d3ff;
+        border-color: #244d85;
+      }
+      .status-pill.failed {
+        background: #3a120d;
+        color: #ffb4a8;
+        border-color: #6e241a;
+      }
+      .status-pill.initiated {
+        background: #30240f;
+        color: #ffd7a1;
+        border-color: #634522;
+      }
+
+      .risk-pill.high {
+        background: #3a120d;
+        color: #ffb4a8;
+        border-color: #6e241a;
+      }
+      .risk-pill.medium {
+        background: #33230d;
+        color: #ffd07a;
+        border-color: #785117;
+      }
+      .risk-pill.low {
+        background: #123724;
+        color: #93f5cc;
+        border-color: #1d5b3a;
+      }
+
+      tr.report-row {
+        border-left: 3px solid #6b7280;
+      }
+      tr.report-row.high-row {
+        border-left-color: #e8341a;
+      }
+      tr.report-row.medium-row {
+        border-left-color: #f59e0b;
+      }
+      tr.report-row.low-row {
+        border-left-color: #10b981;
+      }
+      tr.report-row.noanswer-row {
+        border-left-color: #6b7280;
+      }
+
+      .symptom-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .chip {
+        padding: 4px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        border: 1px solid #2b2b2b;
+        background: #1a1a1a;
+        color: #d7d7d7;
+        white-space: nowrap;
+      }
+
+      .chip.flagged {
+        background: #2d1210;
+        border-color: #6e241a;
+        color: #ffb4a8;
+      }
+      .chip.clear {
+        background: #123724;
+        border-color: #1d5b3a;
+        color: #a4f7ce;
+      }
+
+      .report-summary-box {
+        background: #181818;
+        border: 1px solid #2c2c2c;
+        border-radius: 12px;
+        padding: 12px;
+        color: #d8d8d8;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .report-section {
+        margin-bottom: 14px;
+      }
+
+      .report-section-title {
+        margin: 0 0 8px;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .report-risk-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 800;
+        margin-top: 8px;
+        margin-bottom: 10px;
+      }
+
+      .report-risk-badge.high {
+        background: #3a120d;
+        color: #ffb4a8;
+        border: 1px solid #6e241a;
+      }
+      .report-risk-badge.medium {
+        background: #33230d;
+        color: #ffd07a;
+        border: 1px solid #785117;
+      }
+      .report-risk-badge.low {
+        background: #123724;
+        color: #a4f7ce;
+        border: 1px solid #1d5b3a;
+      }
+
+      .transcript-scroll {
+        max-height: 300px;
+        overflow: auto;
+        border: 1px solid #2a2a2a;
+        border-radius: 10px;
+        background: #111;
+        padding: 10px;
+      }
+
+      .line-agent {
+        color: #c8c8c8;
+        margin-bottom: 6px;
+      }
+      .line-patient {
+        color: #f5f5f5;
+        margin-bottom: 6px;
+      }
+
+      .details-row {
+        border: 1px solid #2a2a2a;
+        background: #181818;
+        color: #bebebe;
+        border-radius: 10px;
+        padding: 9px 10px;
+        font-size: 12px;
+      }
+
+      .toggle-transcript {
+        border: none;
+        background: none;
+        color: #d7d7d7;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 0;
+      }
+
+      .transcript-box {
+        margin-top: 8px;
+        border: 1px solid #2a2a2a;
+        background: #1a1a1a;
+        border-radius: 8px;
+        padding: 10px;
+        color: #d0d0d0;
+        font-size: 12px;
+        line-height: 1.45;
+        white-space: pre-wrap;
+        max-height: 150px;
+        overflow: auto;
+        display: none;
+      }
+
+      .toasts {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 40;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: min(360px, calc(100% - 24px));
+      }
+
+      .toast {
+        border-radius: 10px;
+        padding: 11px 12px;
+        color: #fff;
+        border: 1px solid transparent;
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+        transform: translateX(20px);
+        opacity: 0;
+        animation: toastIn 200ms ease forwards;
+        font-size: 13px;
+        line-height: 1.4;
+        white-space: pre-line;
+      }
+
+      .toast-success {
+        background: #123724;
+        border-color: #1d5b3a;
+      }
+      .toast-error {
+        background: #3a120d;
+        border-color: #6e241a;
+      }
+
+      @keyframes toastIn {
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      @media (max-width: 1024px) {
+        .doctor-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 840px) {
+        .doctor-grid {
+          grid-template-columns: 1fr;
+        }
+        h1 {
+          font-size: 23px;
+        }
+        .table-wrap {
+          overflow-x: auto;
+        }
+        .actions {
+          flex-wrap: wrap;
+        }
+        .reports-stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .reports-filters {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div class="logo">🏥 Aarogya</div>
+        <div id="apiStatus" class="status-badge">API: Checking...</div>
+      </header>
+      <div id="offlineBanner" class="offline-banner">
+        Cannot reach server at localhost:8000
+      </div>
+
+      <section id="viewDoctors" class="view">
+        <div class="title-row">
+          <h1>Doctors</h1>
+          <button id="openDoctorModalBtn" class="btn btn-red">
+            + Add Doctor
+          </button>
+        </div>
+
+        <div id="doctorsGrid" class="doctor-grid"></div>
+
+        <div id="doctorsEmpty" class="empty-state hidden">
+          <div id="doctorsEmptyText">Doctors</div>
+          <button class="btn btn-red" id="addFirstDoctorBtn">
+            + Add your first doctor
+          </button>
+        </div>
+      </section>
+
+      <section id="viewPatients" class="view hidden">
+        <div class="breadcrumb">
+          <button id="backToDoctorsBtn" class="btn btn-soft btn-inline">
+            ← Back
+          </button>
+          <span id="breadcrumbText">Doctors &gt; Dr. Name</span>
+        </div>
+        <div class="top-nav" style="margin-bottom: 14px">
+          <button id="doctorTabPatients" class="nav-tab active">
+            👥 Patients
+          </button>
+          <button id="doctorTabReports" class="nav-tab">📊 Reports</button>
+        </div>
+
+        <div class="title-row">
+          <h1 id="patientsTitle">Patients</h1>
+          <button id="openPatientModalBtn" class="btn btn-red">
+            + Add Patient
+          </button>
+        </div>
+
+        <div id="patientsTableWrap" class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Diagnosis</th>
+                <th>Language</th>
+                <th>Recovery</th>
+                <th>Last Call</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="patientsTbody">
+              <tr>
+                <td colspan="7">Loading patients...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="patientsEmpty" class="empty-state hidden">
+          <div id="patientsEmptyText">Patients</div>
+          <button class="btn btn-red" id="addFirstPatientBtn">
+            + Add first patient
+          </button>
+        </div>
+      </section>
+
+      <section id="viewReports" class="view hidden">
+        <div class="breadcrumb">
+          <button
+            id="backToDoctorsFromReportsBtn"
+            class="btn btn-soft btn-inline"
+          >
+            ← Back
+          </button>
+          <span id="reportsBreadcrumbText">Doctors &gt; Dr. Name</span>
+        </div>
+        <div class="top-nav" style="margin-bottom: 14px">
+          <button id="doctorTabPatientsFromReports" class="nav-tab">
+            👥 Patients
+          </button>
+          <button id="doctorTabReportsFromReports" class="nav-tab active">
+            📊 Reports
+          </button>
+        </div>
+        <div class="reports-head">
+          <h1 id="doctorReportsTitle">Call Reports</h1>
+        </div>
+
+        <div class="reports-stats">
+          <div class="stat-card">
+            <div class="stat-label">Total Calls</div>
+            <div id="statTotalCalls" class="stat-value">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">🔴 High Risk</div>
+            <div id="statHighRisk" class="stat-value high">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">🟡 Medium</div>
+            <div id="statMediumRisk" class="stat-value medium">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">🟢 Low Risk</div>
+            <div id="statLowRisk" class="stat-value low">0</div>
+          </div>
+        </div>
+
+        <div class="reports-filters">
+          <div class="field">
+            <select id="reportsRiskFilter">
+              <option value="">All Risk Levels</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="field">
+            <select id="reportsDateFilter">
+              <option value="1">Today</option>
+              <option value="7">Last 7 Days</option>
+              <option value="30">Last 30 Days</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="field">
+            <input
+              id="reportsSearchInput"
+              type="text"
+              placeholder="🔍 Search patient..."
+            />
+          </div>
+        </div>
+
+        <div
+          id="customDateWrap"
+          class="field hidden"
+          style="max-width: 520px; margin-bottom: 14px"
+        >
+          <label>Custom Range</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+            <input id="reportsCustomDateFrom" type="date" />
+            <input id="reportsCustomDateTo" type="date" />
+          </div>
+        </div>
+
+        <div id="reportsTableWrap" class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Date</th>
+                <th>Call Status</th>
+                <th>Risk</th>
+                <th>Symptoms</th>
+                <th>Action Taken</th>
+                <th>Report</th>
+              </tr>
+            </thead>
+            <tbody id="reportsTbody">
+              <tr>
+                <td colspan="8">Loading reports...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="reportsEmpty" class="empty-state hidden">
+          <div>📋 No call reports yet.</div>
+          <div>Reports appear here after Aarogya completes patient calls.</div>
+        </div>
+      </section>
+    </div>
+
+    <div id="doctorModal" class="modal-overlay">
+      <div class="modal">
+        <h2>Add Doctor</h2>
+        <form id="doctorForm">
+          <div class="field">
+            <label for="doctorName">Full Name*</label>
+            <input id="doctorName" type="text" required />
+          </div>
+          <div class="field">
+            <label for="doctorSpecialty">Specialty*</label>
+            <input id="doctorSpecialty" type="text" required />
+          </div>
+          <div class="field">
+            <label for="doctorEmail">Email*</label>
+            <input id="doctorEmail" type="email" required />
+          </div>
+          <div class="field">
+            <label for="doctorPhone">Phone Number*</label>
+            <input
+              id="doctorPhone"
+              type="text"
+              placeholder="+91XXXXXXXXXX"
+              required
+            />
+          </div>
+          <div id="doctorError" class="error-text"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-soft" id="doctorCancelBtn">
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-red" id="doctorSubmitBtn">
+              Register Doctor →
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="patientModal" class="modal-overlay">
+      <div class="modal">
+        <h2>Add Patient</h2>
+        <div id="patientDoctorContext" class="doctor-context"></div>
+        <form id="patientForm">
+          <div class="field">
+            <label for="patientName">Patient Name*</label>
+            <input id="patientName" type="text" required />
+          </div>
+          <div class="field">
+            <label for="patientPhone">Phone Number*</label>
+            <input
+              id="patientPhone"
+              type="text"
+              placeholder="+91XXXXXXXXXX"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="patientAge">Age*</label>
+            <input id="patientAge" type="number" min="1" max="120" required />
+          </div>
+          <div class="field">
+            <label for="patientLanguage">Language*</label>
+            <select id="patientLanguage" required>
+              <option value="hindi">Hindi</option>
+              <option value="marathi">Marathi</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="patientDiagnosis">Diagnosis*</label>
+            <input
+              id="patientDiagnosis"
+              type="text"
+              placeholder="e.g. cardiac surgery"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="patientFamilyContactPhone"
+              >Family Contact (Emergency)*</label
+            >
+            <input
+              id="patientFamilyContactPhone"
+              type="text"
+              placeholder="+91XXXXXXXXXX"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="patientAddress">Patient Address*</label>
+            <input
+              id="patientAddress"
+              type="text"
+              placeholder="Full home address"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="patientDischargeDate">Discharge Date*</label>
+            <input id="patientDischargeDate" type="date" required />
+          </div>
+          <div class="field">
+            <label for="patientRecoveryDays">Recovery Days*</label>
+            <input
+              id="patientRecoveryDays"
+              type="number"
+              min="1"
+              max="365"
+              value="14"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="patientDoctorName">Doctor</label>
+            <input id="patientDoctorName" type="text" readonly />
+          </div>
+          <div id="patientError" class="error-text"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-soft" id="patientCancelBtn">
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-red" id="patientSubmitBtn">
+              Register Patient →
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="scheduleModal" class="modal-overlay">
+      <div class="modal">
+        <h2 id="scheduleTitle">Schedule Call</h2>
+        <form id="scheduleForm">
+          <div class="field">
+            <label>Schedule Type</label>
+            <div class="schedule-toggle">
+              <button
+                type="button"
+                id="toggleOneTime"
+                class="toggle-btn active"
+              >
+                📅 One Time
+              </button>
+              <button type="button" id="toggleDaily" class="toggle-btn">
+                🔄 Daily Recovery
+              </button>
+            </div>
+          </div>
+
+          <div id="oneTimeFields">
+            <div class="field">
+              <label for="scheduleDate">Date*</label>
+              <input id="scheduleDate" type="date" required />
+            </div>
+            <div class="field">
+              <label for="scheduleTime">Time*</label>
+              <input id="scheduleTime" type="time" required />
+            </div>
+          </div>
+
+          <div id="dailyFields" class="hidden">
+            <div class="field">
+              <label for="dailyScheduleTime">Daily Call Time*</label>
+              <input id="dailyScheduleTime" type="time" required />
+            </div>
+            <div id="dailyInfo" class="info-box"></div>
+            <div id="dailyWarning" class="daily-warning hidden">
+              ⚠️ Daily calls are already active for this patient.
+              <div>
+                <button
+                  type="button"
+                  id="stopDailyCallsBtn"
+                  class="danger-link"
+                >
+                  Stop Daily Calls
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="scheduleNote">Note</label>
+            <input
+              id="scheduleNote"
+              type="text"
+              placeholder="Reason for scheduling..."
+            />
+          </div>
+          <div id="scheduleError" class="error-text"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-soft" id="scheduleCancelBtn">
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-red" id="scheduleSubmitBtn">
+              Schedule Call →
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="editModal" class="modal-overlay">
+      <div class="modal">
+        <h2 id="editTitle">Edit Patient</h2>
+        <form id="editForm">
+          <div class="readonly-block">
+            <div>
+              <strong>Name:</strong> <span id="editReadonlyName"></span>
+              <em>(cannot be changed)</em>
+            </div>
+            <div>
+              <strong>Age:</strong> <span id="editReadonlyAge"></span>
+              <em>(cannot be changed)</em>
+            </div>
+            <div>
+              <strong>Diagnosis:</strong>
+              <span id="editReadonlyDiagnosis"></span>
+              <em>(cannot be changed)</em>
+            </div>
+            <div>
+              <strong>Discharge Date:</strong>
+              <span id="editReadonlyDischarge"></span>
+              <em>(cannot be changed)</em>
+            </div>
+            <div>
+              <strong>Family Contact:</strong>
+              <span id="editReadonlyFamilyContact"></span>
+            </div>
+            <div>
+              <strong>Address:</strong> <span id="editReadonlyAddress"></span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="editPhone">Phone Number</label>
+            <input id="editPhone" type="text" required />
+          </div>
+          <div class="field">
+            <label for="editLanguage">Language</label>
+            <select id="editLanguage" required>
+              <option value="hindi">Hindi</option>
+              <option value="marathi">Marathi</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="editRecoveryDays">Recovery Days</label>
+            <input
+              id="editRecoveryDays"
+              type="number"
+              min="1"
+              max="365"
+              required
+            />
+          </div>
+          <div id="editError" class="error-text"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-soft" id="editCancelBtn">
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-red" id="editSubmitBtn">
+              Save Changes →
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="historyModal" class="modal-overlay">
+      <div class="modal modal-wide">
+        <h2 id="historyTitle">Call History</h2>
+        <div id="historyBody"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-soft" id="historyCloseBtn">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="instantCallModal" class="modal-overlay">
+      <div class="modal" style="max-width: 420px">
+        <h2 id="instantCallTitle" class="confirm-title">
+          📞 Call Patient now?
+        </h2>
+        <div class="confirm-sub">
+          This will initiate an immediate AI health check-in call.
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-soft" id="instantCallCancelBtn">
+            Cancel
+          </button>
+          <button type="button" class="btn btn-call" id="instantCallConfirmBtn">
+            Yes, Call Now →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="reportModal" class="modal-overlay">
+      <div class="modal modal-large">
+        <h2 id="reportModalTitle">Patient Report</h2>
+        <div id="reportRiskBadge" class="report-risk-badge low">
+          🟢 LOW RISK — Score 0.0 / 10
+        </div>
+        <div class="history-tabs" id="reportViewTabs" style="margin-top: 12px">
+          <button
+            class="history-tab-btn active"
+            data-report-view="report"
+            type="button"
+          >
+            📋 Today's Call Report
+          </button>
+          <button
+            class="history-tab-btn"
+            data-report-view="transcript"
+            type="button"
+          >
+            🗣️ Transcript
+          </button>
+        </div>
+
+        <div class="report-section" id="reportSummarySection">
+          <h3 class="report-section-title">📋 Today's Call Report</h3>
+          <div id="reportSummary" class="report-summary-box"></div>
+        </div>
+
+        <div class="report-section">
+          <h3 class="report-section-title">📊 Symptoms Detected</h3>
+          <div id="reportFlags" class="symptom-chips"></div>
+        </div>
+
+        <div class="report-section">
+          <h3 class="report-section-title">⚡ Action Taken by System</h3>
+          <div id="reportAction" class="report-summary-box"></div>
+        </div>
+
+        <div
+          class="report-section"
+          id="reportTranscriptSection"
+          style="display: none"
+        >
+          <h3 class="report-section-title">🗣️ Call Transcript</h3>
+          <div id="reportTranscriptWrap" class="transcript-scroll"></div>
+        </div>
+
+        <div id="reportDetails" class="details-row"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-soft" id="reportCloseBtn">
+            Close
+          </button>
+          <button type="button" class="btn btn-soft" id="reanalyzeRiskBtn">
+            🧠 Re-analyze Risk (Puter)
+          </button>
+          <button type="button" class="btn btn-call" id="callAgainBtn">
+            📞 Call Patient Again
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toasts" class="toasts"></div>
+
+    <script src="https://js.puter.com/v2/"></script>
+    <script>
+      const API_BASE = (() => {
+        const fromQuery = new URLSearchParams(window.location.search).get(
+          "apiBase",
+        );
+        const fromStorage = window.localStorage.getItem("AAROGYA_API_BASE");
+        const origin = String(window.location.origin || "").trim();
+        const originLooksHttp = /^https?:\/\//i.test(origin);
+        const raw = (
+          fromQuery ||
+          fromStorage ||
+          (originLooksHttp ? origin : "http://localhost:8000")
+        ).trim();
+        return raw.replace(/\/+$/, "");
+      })();
+      const PUTER_SUMMARY_MODEL = "claude-sonnet-4-6";
+      const PUTER_RISK_MODEL = "claude-sonnet-4-6";
+      let puterAuthInFlight = null;
+      const autoReportInFlight = new Set();
+      let currentDoctorsView = "doctors";
+      let currentDoctorSubTab = "patients";
+      let selectedDoctor = null;
+      let doctors = [];
+      let patients = [];
+      let schedulePatient = null;
+      let editPatient = null;
+      let historyPatient = null;
+      let scheduleMode = "one_time";
+      let pendingInstantCall = null;
+      let reportsRaw = [];
+      let reportsFiltered = [];
+      let selectedReport = null;
+      let reportsRefreshTimer = null;
+      let doctorsLoadError = "";
+
+      const viewDoctors = document.getElementById("viewDoctors");
+      const viewPatients = document.getElementById("viewPatients");
+      const viewReports = document.getElementById("viewReports");
+      const doctorTabPatients = document.getElementById("doctorTabPatients");
+      const doctorTabReports = document.getElementById("doctorTabReports");
+      const doctorTabPatientsFromReports = document.getElementById(
+        "doctorTabPatientsFromReports",
+      );
+      const doctorTabReportsFromReports = document.getElementById(
+        "doctorTabReportsFromReports",
+      );
+      const doctorsGrid = document.getElementById("doctorsGrid");
+      const doctorsEmpty = document.getElementById("doctorsEmpty");
+      const doctorsEmptyText = document.getElementById("doctorsEmptyText");
+      const patientsEmpty = document.getElementById("patientsEmpty");
+      const patientsTbody = document.getElementById("patientsTbody");
+      const patientsTableWrap = document.getElementById("patientsTableWrap");
+      const patientsTitle = document.getElementById("patientsTitle");
+      const breadcrumbText = document.getElementById("breadcrumbText");
+      const apiStatus = document.getElementById("apiStatus");
+      const offlineBanner = document.getElementById("offlineBanner");
+      const reportsTbody = document.getElementById("reportsTbody");
+      const reportsTableWrap = document.getElementById("reportsTableWrap");
+      const reportsEmpty = document.getElementById("reportsEmpty");
+      const reportsRiskFilter = document.getElementById("reportsRiskFilter");
+      const reportsDateFilter = document.getElementById("reportsDateFilter");
+      const reportsSearchInput = document.getElementById("reportsSearchInput");
+      const reportsCustomDateFrom = document.getElementById(
+        "reportsCustomDateFrom",
+      );
+      const reportsCustomDateTo = document.getElementById(
+        "reportsCustomDateTo",
+      );
+      const customDateWrap = document.getElementById("customDateWrap");
+
+      const doctorModal = document.getElementById("doctorModal");
+      const patientModal = document.getElementById("patientModal");
+      const scheduleModal = document.getElementById("scheduleModal");
+      const editModal = document.getElementById("editModal");
+      const historyModal = document.getElementById("historyModal");
+      const instantCallModal = document.getElementById("instantCallModal");
+      const reportModal = document.getElementById("reportModal");
+
+      const doctorForm = document.getElementById("doctorForm");
+      const patientForm = document.getElementById("patientForm");
+      const scheduleForm = document.getElementById("scheduleForm");
+      const editForm = document.getElementById("editForm");
+
+      function showToast(message, type = "success") {
+        const toasts = document.getElementById("toasts");
+        const div = document.createElement("div");
+        div.className = `toast ${type === "error" ? "toast-error" : "toast-success"}`;
+        div.textContent = message;
+        toasts.appendChild(div);
+        setTimeout(() => {
+          div.style.opacity = "0";
+          div.style.transform = "translateX(20px)";
+        }, 2700);
+        setTimeout(() => div.remove(), 3200);
+      }
+
+      function todayIso() {
+        const now = new Date();
+        const tz = now.getTimezoneOffset() * 60000;
+        return new Date(now - tz).toISOString().slice(0, 10);
+      }
+
+      function maskPhone(phone) {
+        const cleaned = String(phone || "").trim();
+        if (!cleaned.startsWith("+")) return cleaned;
+        const prefix = cleaned.slice(0, 3);
+        const end = cleaned.slice(-5);
+        return `${prefix} XXXXX ${end}`;
+      }
+
+      function formatDate(dateIso) {
+        const dt = new Date(dateIso);
+        if (Number.isNaN(dt.getTime())) return "-";
+        return dt.toLocaleDateString([], {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        });
+      }
+
+      function formatDateTime(dateIso) {
+        const dt = new Date(dateIso);
+        if (Number.isNaN(dt.getTime())) return "Never";
+        const now = new Date();
+        if (dt.toDateString() === now.toDateString()) {
+          return `Today ${dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+        }
+        return `${dt.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })} ${dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+      }
+
+      function formatReportDate(callDate, callTime, createdAt) {
+        let dt = null;
+        if (createdAt) dt = new Date(createdAt);
+        if (!dt || Number.isNaN(dt.getTime())) {
+          const iso =
+            callDate && callTime ? `${callDate}T${callTime}` : callDate;
+          dt = new Date(iso || "");
+        }
+        if (!dt || Number.isNaN(dt.getTime())) return "-";
+        return `${dt.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })}  ${dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+      }
+
+      function formatTime12(rawTime) {
+        const value = String(rawTime || "").trim();
+        if (!value) return "9:00 AM";
+        const normalized = value.length >= 5 ? value.slice(0, 5) : value;
+        const dt = new Date(`2000-01-01T${normalized}:00`);
+        if (Number.isNaN(dt.getTime())) return normalized;
+        return dt.toLocaleTimeString([], {
+          hour: "numeric",
+          minute: "2-digit",
+        });
+      }
+
+      function formatDuration(seconds) {
+        const total = Number(seconds || 0);
+        if (total <= 0) return "0s";
+        const mins = Math.floor(total / 60);
+        const secs = total % 60;
+        if (mins === 0) return `${secs}s`;
+        return `${mins}m ${secs}s`;
+      }
+
+      function inferFlagsFromSymptoms(symptoms) {
+        const list = Array.isArray(symptoms) ? symptoms : [];
+        const text = list.map((item) => String(item).toLowerCase()).join(" ");
+        return {
+          high_pain: /pain/.test(text) && /6|7|8|9|10|high pain/.test(text),
+          fever: /fever|chills|temperature/.test(text),
+          missed_medication:
+            /missed medication|medication missed|missed meds/.test(text),
+          confusion: /confusion|confused|disoriented/.test(text),
+          shortness_of_breath: /shortness of breath|breathlessness/.test(text),
+        };
+      }
+
+      function riskEmoji(level) {
+        const val = String(level || "low").toLowerCase();
+        if (val === "high") return "🔴 High";
+        if (val === "medium") return "🟡 Medium";
+        return "🟢 Low";
+      }
+
+      function riskBadgeText(level, score) {
+        const safe = Number(score || 0).toFixed(1);
+        const val = String(level || "low").toLowerCase();
+        if (val === "high") return `🔴 HIGH RISK — Score ${safe} / 10`;
+        if (val === "medium") return `🟡 MEDIUM RISK — Score ${safe} / 10`;
+        return `🟢 LOW RISK — Score ${safe} / 10`;
+      }
+
+      function statusDotClass(status) {
+        const s = String(status || "").toLowerCase();
+        if (s === "completed") return "status-completed";
+        if (s === "no_answer") return "status-no_answer";
+        if (s === "sms_sent") return "status-sms_sent";
+        if (s === "failed") return "status-failed";
+        return "status-default";
+      }
+
+      function normalizeRisk(risk) {
+        const value = String(risk || "low").toLowerCase();
+        return value === "high" || value === "medium" ? value : "low";
+      }
+
+      function isTranscriptLikeSummary(text) {
+        const value = String(text || "").trim().toLowerCase();
+        if (!value) return false;
+        return (
+          value.includes("agent:") ||
+          value.includes("user:") ||
+          value.includes("aarogya:") ||
+          value.includes("patient:")
+        );
+      }
+
+      function safeStatus(status) {
+        return String(status || "")
+          .toLowerCase()
+          .trim();
+      }
+
+      function statusLabel(status) {
+        const s = safeStatus(status);
+        if (s === "no_answer") return "No Answer";
+        if (s === "sms_reply") return "SMS Reply";
+        if (s === "failed") return "Failed";
+        if (s === "completed") return "Completed";
+        if (s === "initiated") return "Initiated";
+        return "Unknown";
+      }
+
+      function recoveryPct(day, total) {
+        const d = Math.max(1, Number(day || 1));
+        const t = Math.max(1, Number(total || 1));
+        return Math.min(100, Math.round((d / t) * 100));
+      }
+
+      function setScheduleMode(mode) {
+        scheduleMode = mode === "daily" ? "daily" : "one_time";
+        const oneBtn = document.getElementById("toggleOneTime");
+        const dailyBtn = document.getElementById("toggleDaily");
+        const oneFields = document.getElementById("oneTimeFields");
+        const dailyFields = document.getElementById("dailyFields");
+        const submitBtn = document.getElementById("scheduleSubmitBtn");
+
+        if (scheduleMode === "daily") {
+          oneBtn.classList.remove("active");
+          dailyBtn.classList.add("active");
+          oneFields.classList.add("hidden");
+          dailyFields.classList.remove("hidden");
+          submitBtn.textContent = "Start Daily Calls →";
+        } else {
+          dailyBtn.classList.remove("active");
+          oneBtn.classList.add("active");
+          dailyFields.classList.add("hidden");
+          oneFields.classList.remove("hidden");
+          submitBtn.textContent = "Schedule Call →";
+        }
+      }
+
+      function renderDailyInfoBox(patient, dailyTime) {
+        const currentDay = Number(patient.current_recovery_day || 1);
+        const totalDays = Number(patient.recovery_days || 1);
+        const remaining = Math.max(0, totalDays - currentDay);
+        const info = `📋 ${patient.name} will receive a daily call at
+${formatTime12(dailyTime)} for the next ${remaining} days
+(until Day ${totalDays} of recovery)
+
+Recovery: Day ${currentDay} of ${totalDays}
+Calls remaining: ${remaining}`;
+        document.getElementById("dailyInfo").textContent = info;
+      }
+
+      function closeModal(el) {
+        el.style.display = "none";
+      }
+      function openModal(el) {
+        el.style.display = "flex";
+      }
+
+      function clearFieldErrors(form) {
+        form
+          .querySelectorAll(".invalid")
+          .forEach((el) => el.classList.remove("invalid"));
+      }
+
+      function markInvalid(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("invalid");
+      }
+
+      function validatePhone(phone) {
+        return /^\+[0-9]{10,15}$/.test(String(phone || "").trim());
+      }
+
+      function validateEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim());
+      }
+
+      async function apiRequest(path, options = {}) {
+        const headers = {
+          "Content-Type": "application/json",
+          ...(options.headers || {}),
+        };
+        const config = { ...options, headers };
+        const response = await fetch(`${API_BASE}${path}`, config);
+        let data = null;
+        const contentType = response.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
+          data = await response.json();
+        } else {
+          const text = await response.text();
+          data = text ? { detail: text } : {};
+        }
+        if (!response.ok) {
+          const err = new Error(
+            (data && data.detail) || `HTTP ${response.status}`,
+          );
+          err.status = response.status;
+          err.payload = data;
+          throw err;
+        }
+        return data;
+      }
+
+      function buildPuterSummaryPrompt(transcript) {
+        return [
+          "You are assisting a doctor reviewing a post-discharge patient follow-up call.",
+          "Summarize this transcript in 3-5 concise bullet points.",
+          "Focus on symptoms, medication adherence, warning signs, and required follow-up.",
+          "Use plain medical language. Do not include markdown headers or code blocks.",
+          "",
+          "TRANSCRIPT:",
+          transcript,
+        ].join("\n");
+      }
+
+      async function ensurePuterAuth() {
+        if (!window.puter || !puter.auth) {
+          throw new Error(
+            "Puter SDK not loaded. Refresh the page and try again.",
+          );
+        }
+
+        if (
+          typeof puter.auth.isSignedIn === "function" &&
+          puter.auth.isSignedIn()
+        ) {
+          return;
+        }
+
+        if (!puterAuthInFlight) {
+          puterAuthInFlight = puter.auth
+            .signIn({ attempt_temp_user_creation: true })
+            .finally(() => {
+              puterAuthInFlight = null;
+            });
+        }
+        await puterAuthInFlight;
+      }
+
+      async function summarizeTranscriptWithPuter(transcript) {
+        if (!window.puter || !puter.ai || typeof puter.ai.chat !== "function") {
+          throw new Error(
+            "Puter SDK not loaded. Refresh the page and try again.",
+          );
+        }
+
+        await ensurePuterAuth();
+
+        const prompt = buildPuterSummaryPrompt(transcript);
+        const stream = await puter.ai.chat(prompt, {
+          model: PUTER_SUMMARY_MODEL,
+          stream: true,
+        });
+
+        let generated = "";
+        for await (const part of stream) {
+          generated += String(part?.text || "");
+        }
+
+        const summary = generated.trim();
+        if (!summary) {
+          throw new Error("Puter returned an empty summary.");
+        }
+        return summary;
+      }
+
+      function buildPuterRiskPrompt(report) {
+        return [
+          "You are a clinical risk analysis assistant.",
+          "Analyze the post-discharge follow-up call transcript and return ONLY valid JSON.",
+          "No markdown. No explanation. JSON object only.",
+          "",
+          "Required JSON schema:",
+          "{",
+          '  "risk_score": number_between_0_and_10,',
+          '  "risk_level": "low" | "medium" | "high",',
+          '  "symptoms_detected": ["symptom1", "symptom2"],',
+          '  "flags": {',
+          '    "high_pain": boolean,',
+          '    "fever": boolean,',
+          '    "missed_medication": boolean,',
+          '    "confusion": boolean,',
+          '    "shortness_of_breath": boolean',
+          "  },",
+          '  "summary": "1-2 sentence concise clinical summary"',
+          "}",
+          "",
+          `Patient: ${report.patient_name}, Age: ${report.patient_age}`,
+          `Diagnosis: ${report.diagnosis || "-"}`,
+          `Recovery day: ${report.recovery_day} of ${report.recovery_days_total}`,
+          "",
+          "TRANSCRIPT:",
+          String(report.transcript || ""),
+        ].join("\n");
+      }
+
+      function parsePuterJson(raw) {
+        const text = String(raw || "").trim();
+        if (!text) throw new Error("Empty risk response from Puter.");
+        try {
+          return JSON.parse(text);
+        } catch (_) {
+          const cleaned = text
+            .replace(/^```json\s*/i, "")
+            .replace(/^```\s*/i, "")
+            .replace(/```$/i, "")
+            .trim();
+          return JSON.parse(cleaned);
+        }
+      }
+
+      async function analyzeRiskWithPuter(report) {
+        if (!window.puter || !puter.ai || typeof puter.ai.chat !== "function") {
+          throw new Error(
+            "Puter SDK not loaded. Refresh the page and try again.",
+          );
+        }
+        await ensurePuterAuth();
+
+        const prompt = buildPuterRiskPrompt(report);
+        const stream = await puter.ai.chat(prompt, {
+          model: PUTER_RISK_MODEL,
+          stream: true,
+        });
+
+        let generated = "";
+        for await (const part of stream) {
+          generated += String(part?.text || "");
+        }
+
+        const parsed = parsePuterJson(generated);
+        const level = String(parsed?.risk_level || "low").toLowerCase();
+        if (!["low", "medium", "high"].includes(level)) {
+          throw new Error("Invalid risk_level from Puter.");
+        }
+        const score = Number(parsed?.risk_score);
+        if (!Number.isFinite(score) || score < 0 || score > 10) {
+          throw new Error("Invalid risk_score from Puter.");
+        }
+        const symptoms = Array.isArray(parsed?.symptoms_detected)
+          ? parsed.symptoms_detected
+              .map((x) => String(x).trim())
+              .filter(Boolean)
+          : [];
+        const flags =
+          parsed?.flags && typeof parsed.flags === "object"
+            ? parsed.flags
+            : null;
+        const summary = String(parsed?.summary || "").trim();
+
+        return {
+          risk_score: Number(score.toFixed(1)),
+          risk_level: level,
+          symptoms_detected: symptoms,
+          flags,
+          summary,
+        };
+      }
+
+      async function saveRiskAssessment(callLogId, assessment) {
+        return await apiRequest(`/calls/${callLogId}/risk`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            risk_score: assessment.risk_score,
+            risk_level: assessment.risk_level,
+            symptoms_detected: assessment.symptoms_detected,
+            flags: assessment.flags,
+            summary: assessment.summary || undefined,
+          }),
+        });
+      }
+
+      function buildPuterReportContext(call) {
+        const callLogId = String(call?.id || call?.call_log_id || "").trim();
+        const transcript = String(call?.transcript || "").trim();
+        const patientName =
+          call?.patient_name || historyPatient?.name || selectedReport?.patient_name || "Patient";
+        const patientAge = Number(
+          call?.patient_age || historyPatient?.age || selectedReport?.patient_age || 0,
+        );
+        const diagnosis =
+          call?.diagnosis || historyPatient?.diagnosis || selectedReport?.diagnosis || "";
+        const recoveryDay = Number(call?.recovery_day || historyPatient?.current_recovery_day || 1);
+        const recoveryTotal = Number(
+          call?.recovery_days_total || historyPatient?.recovery_days || selectedReport?.recovery_days_total || 1,
+        );
+        return {
+          call_log_id: callLogId,
+          transcript,
+          patient_name: String(patientName || "Patient"),
+          patient_age: Number.isFinite(patientAge) ? patientAge : 0,
+          diagnosis: String(diagnosis || ""),
+          recovery_day: Number.isFinite(recoveryDay) && recoveryDay > 0 ? recoveryDay : 1,
+          recovery_days_total:
+            Number.isFinite(recoveryTotal) && recoveryTotal > 0 ? recoveryTotal : 1,
+        };
+      }
+
+      async function generateAndSaveCallReport(call) {
+        const ctx = buildPuterReportContext(call);
+        if (!ctx.call_log_id) throw new Error("Missing call log id.");
+
+        try {
+          const analyzed = await analyzeRiskWithPuter(ctx);
+          const saved = await saveRiskAssessment(ctx.call_log_id, analyzed);
+          return {
+            summary: saved.summary || analyzed.summary || "",
+            risk_score: Number(saved.risk_score || analyzed.risk_score || 0),
+            risk_level: normalizeRisk(saved.risk_level || analyzed.risk_level || "low"),
+            symptoms_detected: Array.isArray(saved.symptoms_detected)
+              ? saved.symptoms_detected
+              : Array.isArray(analyzed.symptoms_detected)
+                ? analyzed.symptoms_detected
+                : [],
+            flags:
+              saved.flags && typeof saved.flags === "object"
+                ? saved.flags
+                : analyzed.flags && typeof analyzed.flags === "object"
+                  ? analyzed.flags
+                  : {},
+            action_taken: String(saved.action_taken || "none"),
+            doctor_call_initiated: Boolean(saved.doctor_call_initiated),
+          };
+        } catch (_) {
+          const summary = await summarizeTranscriptWithPuter(ctx.transcript);
+          const saved = await apiRequest(`/calls/${ctx.call_log_id}/summary`, {
+            method: "PATCH",
+            body: JSON.stringify({ summary }),
+          });
+          return {
+            summary: saved.summary || summary,
+            risk_score: Number(saved.risk_score || 0),
+            risk_level: normalizeRisk(saved.risk_level || "low"),
+            symptoms_detected: Array.isArray(saved.symptoms_detected)
+              ? saved.symptoms_detected
+              : [],
+            flags:
+              saved.flags && typeof saved.flags === "object" ? saved.flags : {},
+            action_taken: String(saved.action_taken || "none"),
+            doctor_call_initiated: Boolean(saved.doctor_call_initiated),
+          };
+        }
+      }
+
+      async function ensureCallReportForCall(call) {
+        const callLogId = String(call?.id || call?.call_log_id || "").trim();
+        const transcript = String(call?.transcript || "").trim();
+        const summary = String(call?.summary || "").trim();
+        const needsSummary = !summary || isTranscriptLikeSummary(summary);
+        if (!callLogId || !needsSummary || !hasUsableTranscript(transcript))
+          return null;
+        if (autoReportInFlight.has(callLogId)) return null;
+
+        autoReportInFlight.add(callLogId);
+        try {
+          return await generateAndSaveCallReport(call);
+        } finally {
+          autoReportInFlight.delete(callLogId);
+        }
+      }
+
+      async function checkApiStatus() {
+        try {
+          await apiRequest("/health", { method: "GET" });
+          apiStatus.textContent = "API: Connected ✅";
+          apiStatus.className = "status-badge status-ok";
+          offlineBanner.style.display = "none";
+          return true;
+        } catch (_) {
+          apiStatus.textContent = "API: Offline ❌";
+          apiStatus.className = "status-badge status-bad";
+          offlineBanner.textContent = `Cannot reach server at ${API_BASE}`;
+          offlineBanner.style.display = "block";
+          return false;
+        }
+      }
+
+      function renderDoctorSkeletons() {
+        doctorsGrid.innerHTML = "";
+        doctorsEmpty.classList.add("hidden");
+        for (let i = 0; i < 3; i += 1) {
+          const div = document.createElement("div");
+          div.className = "doctor-card skeleton";
+          doctorsGrid.appendChild(div);
+        }
+      }
+
+      function renderDoctors() {
+        doctorsGrid.innerHTML = "";
+        if (!doctors.length) {
+          if (doctorsLoadError) {
+            doctorsEmptyText.textContent = `Unable to load doctors from ${API_BASE}: ${doctorsLoadError}`;
+          } else {
+            doctorsEmptyText.textContent = "No doctors registered yet";
+          }
+          doctorsEmpty.classList.remove("hidden");
+          return;
+        }
+        doctorsEmpty.classList.add("hidden");
+        doctorsEmptyText.textContent = "No doctors registered yet";
+
+        doctors.forEach((doctor) => {
+          const card = document.createElement("div");
+          card.className = "doctor-card";
+          card.innerHTML = `
+          <div>
+            <h3 class="doctor-name">👨‍⚕️ ${doctor.name}</h3>
+            <div class="doctor-line">${doctor.specialty}</div>
+            <div class="doctor-line">${doctor.email}</div>
+            <div class="doctor-line">${maskPhone(doctor.phone)}</div>
+          </div>
+          <div class="doctor-foot">
+            <span>${doctor.active_patients_count || 0} Active Patients</span>
+            <button class="link-btn" data-doctor-id="${doctor.id}">View Patients →</button>
+          </div>
+        `;
+          doctorsGrid.appendChild(card);
+        });
+
+        doctorsGrid
+          .querySelectorAll("button[data-doctor-id]")
+          .forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const doctor = doctors.find(
+                (d) => d.id === btn.getAttribute("data-doctor-id"),
+              );
+              if (!doctor) return;
+              selectedDoctor = doctor;
+              await switchToPatients();
+            });
+          });
+      }
+
+      async function loadDoctors() {
+        renderDoctorSkeletons();
+        try {
+          const payload = await apiRequest("/doctors", { method: "GET" });
+          doctors = Array.isArray(payload.doctors) ? payload.doctors : [];
+          doctorsLoadError = "";
+          renderDoctors();
+        } catch (error) {
+          doctors = [];
+          doctorsLoadError = error.message || "Unknown error";
+          renderDoctors();
+          showToast(`Failed to load doctors: ${error.message}`, "error");
+        }
+      }
+
+      function rowClassByRisk(level) {
+        const risk = normalizeRisk(level);
+        if (risk === "high") return "high-row";
+        if (risk === "medium") return "medium-row";
+        return "low-row";
+      }
+
+      function languageBadge(language) {
+        const l = String(language || "").toLowerCase();
+        const label = l === "marathi" ? "Marathi" : "Hindi";
+        return `<span class="lang-badge">🇮🇳 ${label}</span>`;
+      }
+
+      function renderPatientsTable() {
+        patientsTbody.innerHTML = "";
+        if (!patients.length) {
+          patientsTableWrap.classList.add("hidden");
+          patientsEmpty.classList.remove("hidden");
+          document.getElementById("patientsEmptyText").textContent =
+            `No patients registered for ${selectedDoctor.name} yet`;
+          return;
+        }
+
+        patientsTableWrap.classList.remove("hidden");
+        patientsEmpty.classList.add("hidden");
+
+        patients.forEach((patient) => {
+          const tr = document.createElement("tr");
+          tr.className = rowClassByRisk(patient.latest_risk_level);
+          const pct = recoveryPct(
+            patient.current_recovery_day,
+            patient.recovery_days,
+          );
+          const isDaily = Boolean(patient.daily_calls_enabled);
+          const dailyTimeLabel = formatTime12(
+            patient.daily_call_time || "09:00",
+          );
+          const lastCallLabel = isDaily
+            ? `<span class="daily-lastcall">🔄 Daily ${dailyTimeLabel}</span>`
+            : formatDateTime(patient.last_called_at);
+          const scheduleBtnLabel = isDaily ? "🔄 Daily ✓" : "📅 Schedule";
+          const scheduleBtnClass = isDaily ? "btn-outline-green" : "btn-soft";
+
+          tr.innerHTML = `
+          <td>${patient.name}</td>
+          <td>${patient.age} years</td>
+          <td>${patient.diagnosis}</td>
+          <td>${languageBadge(patient.language)}</td>
+          <td>
+            <div class="progress-wrap">
+              Day ${patient.current_recovery_day} of ${patient.recovery_days}
+              <div class="progress-track"><div class="progress-bar" style="width:${pct}%"></div></div>
+            </div>
+          </td>
+          <td>${lastCallLabel}</td>
+          <td>
+            <div class="actions">
+              <button class="btn btn-call btn-inline call-btn" data-id="${patient.id}">📞 Call</button>
+              <button class="btn ${scheduleBtnClass} btn-inline schedule-btn" data-id="${patient.id}">${scheduleBtnLabel}</button>
+              <button class="btn btn-soft btn-inline edit-btn" data-id="${patient.id}">✏️ Edit</button>
+              <button class="btn btn-soft btn-inline history-btn" data-id="${patient.id}">📋 History</button>
+              <button class="btn btn-stop btn-inline stop-btn" data-id="${patient.id}">🔴 Stop</button>
+            </div>
+          </td>
+        `;
+          patientsTbody.appendChild(tr);
+        });
+
+        patientsTbody.querySelectorAll(".call-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const patient = patients.find(
+              (p) => p.id === btn.getAttribute("data-id"),
+            );
+            if (!patient) return;
+            pendingInstantCall = { patient, button: btn };
+            document.getElementById("instantCallTitle").textContent =
+              `📞 Call ${patient.name} now?`;
+            openModal(instantCallModal);
+          });
+        });
+
+        patientsTbody.querySelectorAll(".schedule-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const patient = patients.find(
+              (p) => p.id === btn.getAttribute("data-id"),
+            );
+            if (!patient) return;
+            openScheduleModal(patient);
+          });
+        });
+
+        patientsTbody.querySelectorAll(".edit-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const patient = patients.find(
+              (p) => p.id === btn.getAttribute("data-id"),
+            );
+            if (!patient) return;
+            openEditModal(patient);
+          });
+        });
+
+        patientsTbody.querySelectorAll(".history-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const patient = patients.find(
+              (p) => p.id === btn.getAttribute("data-id"),
+            );
+            if (!patient) return;
+            await openHistoryModal(patient);
+          });
+        });
+
+        patientsTbody.querySelectorAll(".stop-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const patient = patients.find(
+              (p) => p.id === btn.getAttribute("data-id"),
+            );
+            if (!patient) return;
+            const ok = window.confirm(`Stop monitoring ${patient.name}?`);
+            if (!ok) return;
+            try {
+              await apiRequest(`/patients/${patient.id}/deactivate`, {
+                method: "DELETE",
+              });
+              showToast(`🔴 Monitoring stopped for ${patient.name}`);
+              await Promise.all([loadDoctors(), loadPatientsForDoctor()]);
+            } catch (error) {
+              showToast(`Failed to stop patient: ${error.message}`, "error");
+            }
+          });
+        });
+      }
+
+      async function loadPatientsForDoctor() {
+        if (!selectedDoctor) return;
+        patientsTbody.innerHTML = `<tr><td colspan="7">Loading patients...</td></tr>`;
+        patientsTableWrap.classList.remove("hidden");
+        patientsEmpty.classList.add("hidden");
+
+        try {
+          const payload = await apiRequest(
+            `/patients?doctor_id=${encodeURIComponent(selectedDoctor.id)}`,
+            { method: "GET" },
+          );
+          patients = Array.isArray(payload.patients) ? payload.patients : [];
+          renderPatientsTable();
+        } catch (error) {
+          patients = [];
+          patientsTbody.innerHTML = `<tr><td colspan="7">Failed to load patients: ${error.message}</td></tr>`;
+          showToast(`Failed to load patients: ${error.message}`, "error");
+        }
+      }
+
+      function setDoctorSubTab(tab) {
+        currentDoctorSubTab = tab === "reports" ? "reports" : "patients";
+        const isPatients = currentDoctorSubTab === "patients";
+        doctorTabPatients.classList.toggle("active", isPatients);
+        doctorTabReports.classList.toggle("active", !isPatients);
+        doctorTabPatientsFromReports.classList.toggle("active", isPatients);
+        doctorTabReportsFromReports.classList.toggle("active", !isPatients);
+      }
+
+      function switchDoctorsView(view) {
+        if (view === "patients") {
+          currentDoctorsView = "patients";
+          setDoctorSubTab("patients");
+        } else if (view === "reports") {
+          currentDoctorsView = "reports";
+          setDoctorSubTab("reports");
+        } else {
+          currentDoctorsView = "doctors";
+        }
+
+        if (currentDoctorsView === "patients") {
+          viewDoctors.classList.add("hidden");
+          viewPatients.classList.remove("hidden");
+          viewReports.classList.add("hidden");
+        } else if (currentDoctorsView === "reports") {
+          viewDoctors.classList.add("hidden");
+          viewPatients.classList.add("hidden");
+          viewReports.classList.remove("hidden");
+        } else {
+          viewDoctors.classList.remove("hidden");
+          viewPatients.classList.add("hidden");
+          viewReports.classList.add("hidden");
+        }
+      }
+
+      async function switchToPatients() {
+        if (!selectedDoctor) return;
+        breadcrumbText.textContent = `Doctors > ${selectedDoctor.name}`;
+        patientsTitle.textContent = `${selectedDoctor.name}'s Patients`;
+        document.getElementById("patientDoctorContext").textContent =
+          `Doctor: ${selectedDoctor.name}`;
+        document.getElementById("patientDoctorName").value =
+          selectedDoctor.name;
+        switchDoctorsView("patients");
+        await loadPatientsForDoctor();
+      }
+
+      async function switchToReports() {
+        if (!selectedDoctor) return;
+        document.getElementById("reportsBreadcrumbText").textContent =
+          `Doctors > ${selectedDoctor.name}`;
+        document.getElementById("doctorReportsTitle").textContent =
+          `${selectedDoctor.name} — Call Reports`;
+        switchDoctorsView("reports");
+        await Promise.all([loadReportStats(), loadReports()]);
+      }
+
+      async function handleDoctorSubmit(event) {
+        event.preventDefault();
+        clearFieldErrors(doctorForm);
+        const errorBox = document.getElementById("doctorError");
+        const submitBtn = document.getElementById("doctorSubmitBtn");
+        errorBox.textContent = "";
+
+        const name = document.getElementById("doctorName").value.trim();
+        const specialty = document
+          .getElementById("doctorSpecialty")
+          .value.trim();
+        const email = document
+          .getElementById("doctorEmail")
+          .value.trim()
+          .toLowerCase();
+        const phone = document.getElementById("doctorPhone").value.trim();
+
+        if (!name) {
+          markInvalid("doctorName");
+          errorBox.textContent = "Name is required";
+          return;
+        }
+        if (!specialty) {
+          markInvalid("doctorSpecialty");
+          errorBox.textContent = "Specialty is required";
+          return;
+        }
+        if (!validateEmail(email)) {
+          markInvalid("doctorEmail");
+          errorBox.textContent = "Enter a valid email";
+          return;
+        }
+        if (!validatePhone(phone)) {
+          markInvalid("doctorPhone");
+          errorBox.textContent =
+            "Phone must start with + and have 10-15 digits";
+          return;
+        }
+
+        submitBtn.classList.add("loading");
+        submitBtn.disabled = true;
+        try {
+          await apiRequest("/doctors/register", {
+            method: "POST",
+            body: JSON.stringify({ name, specialty, email, phone }),
+          });
+          closeModal(doctorModal);
+          doctorForm.reset();
+          showToast(`✅ ${name} registered!`);
+          await loadDoctors();
+        } catch (error) {
+          if (error.status === 409) markInvalid("doctorEmail");
+          errorBox.textContent = error.message || "Unable to register doctor";
+        } finally {
+          submitBtn.classList.remove("loading");
+          submitBtn.disabled = false;
+        }
+      }
+
+      async function handlePatientSubmit(event) {
+        event.preventDefault();
+        if (!selectedDoctor) return;
+
+        clearFieldErrors(patientForm);
+        const errorBox = document.getElementById("patientError");
+        const submitBtn = document.getElementById("patientSubmitBtn");
+        errorBox.textContent = "";
+
+        const payload = {
+          name: document.getElementById("patientName").value.trim(),
+          phone: document.getElementById("patientPhone").value.trim(),
+          age: Number(document.getElementById("patientAge").value),
+          language: document.getElementById("patientLanguage").value,
+          diagnosis: document.getElementById("patientDiagnosis").value.trim(),
+          family_contact_phone: document
+            .getElementById("patientFamilyContactPhone")
+            .value.trim(),
+          address: document.getElementById("patientAddress").value.trim(),
+          discharge_date: document.getElementById("patientDischargeDate").value,
+          recovery_days: Number(
+            document.getElementById("patientRecoveryDays").value,
+          ),
+          doctor_id: selectedDoctor.id,
+        };
+
+        if (!payload.name) {
+          markInvalid("patientName");
+          errorBox.textContent = "Patient name is required";
+          return;
+        }
+        if (!validatePhone(payload.phone)) {
+          markInvalid("patientPhone");
+          errorBox.textContent =
+            "Phone must start with + and have 10-15 digits";
+          return;
+        }
+        if (
+          !Number.isFinite(payload.age) ||
+          payload.age < 1 ||
+          payload.age > 120
+        ) {
+          markInvalid("patientAge");
+          errorBox.textContent = "Age must be between 1 and 120";
+          return;
+        }
+        if (!["hindi", "marathi"].includes(payload.language)) {
+          markInvalid("patientLanguage");
+          errorBox.textContent = "Language must be Hindi or Marathi";
+          return;
+        }
+        if (!payload.diagnosis) {
+          markInvalid("patientDiagnosis");
+          errorBox.textContent = "Diagnosis is required";
+          return;
+        }
+        if (!validatePhone(payload.family_contact_phone)) {
+          markInvalid("patientFamilyContactPhone");
+          errorBox.textContent =
+            "Family emergency contact must start with + and have 10-15 digits";
+          return;
+        }
+        if (!payload.address || payload.address.length < 5) {
+          markInvalid("patientAddress");
+          errorBox.textContent = "Patient address is required";
+          return;
+        }
+        if (!payload.discharge_date) {
+          markInvalid("patientDischargeDate");
+          errorBox.textContent = "Discharge date is required";
+          return;
+        }
+        if (payload.discharge_date > todayIso()) {
+          markInvalid("patientDischargeDate");
+          errorBox.textContent = "Discharge date cannot be in the future";
+          return;
+        }
+        if (
+          !Number.isFinite(payload.recovery_days) ||
+          payload.recovery_days < 1 ||
+          payload.recovery_days > 365
+        ) {
+          markInvalid("patientRecoveryDays");
+          errorBox.textContent = "Recovery days must be between 1 and 365";
+          return;
+        }
+
+        submitBtn.classList.add("loading");
+        submitBtn.disabled = true;
+        try {
+          const result = await apiRequest("/patients/register", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+
+          closeModal(patientModal);
+          patientForm.reset();
+          document.getElementById("patientRecoveryDays").value = "14";
+          document.getElementById("patientDischargeDate").value = todayIso();
+
+          const msg = result.first_call_triggered
+            ? `✅ ${payload.name} registered!\nFirst call scheduled.`
+            : `✅ ${payload.name} registered!\nFirst call will run on schedule.`;
+          showToast(msg);
+
+          await Promise.all([loadDoctors(), loadPatientsForDoctor()]);
+        } catch (error) {
+          if (error.status === 409) {
+            markInvalid("patientPhone");
+            errorBox.textContent =
+              "⚠️ Patient with this number already exists in the system";
+          } else {
+            errorBox.textContent =
+              error.message || "Unable to register patient";
+          }
+        } finally {
+          submitBtn.classList.remove("loading");
+          submitBtn.disabled = false;
+        }
+      }
+
+      function openScheduleModal(patient) {
+        schedulePatient = patient;
+        document.getElementById("scheduleTitle").textContent =
+          `Schedule Call — ${patient.name}`;
+        document.getElementById("scheduleDate").value = todayIso();
+        document.getElementById("scheduleDate").setAttribute("min", todayIso());
+        document.getElementById("scheduleTime").value = "09:00";
+        document.getElementById("dailyScheduleTime").value = (
+          patient.daily_call_time || "09:00"
+        ).slice(0, 5);
+        document.getElementById("scheduleNote").value = "";
+        document.getElementById("scheduleError").textContent = "";
+        const warningBox = document.getElementById("dailyWarning");
+        warningBox.classList.toggle("hidden", !patient.daily_calls_enabled);
+        renderDailyInfoBox(patient, patient.daily_call_time || "09:00");
+        setScheduleMode(patient.daily_calls_enabled ? "daily" : "one_time");
+        clearFieldErrors(scheduleForm);
+        openModal(scheduleModal);
+      }
+
+      async function handleScheduleSubmit(event) {
+        event.preventDefault();
+        if (!schedulePatient) return;
+
+        const errBox = document.getElementById("scheduleError");
+        const submitBtn = document.getElementById("scheduleSubmitBtn");
+        errBox.textContent = "";
+        clearFieldErrors(scheduleForm);
+
+        const dateVal = document.getElementById("scheduleDate").value;
+        const timeVal =
+          document.getElementById("scheduleTime").value || "09:00";
+        const dailyTimeVal =
+          document.getElementById("dailyScheduleTime").value || "09:00";
+        const noteVal = document.getElementById("scheduleNote").value.trim();
+
+        submitBtn.classList.add("loading");
+        submitBtn.disabled = true;
+        try {
+          if (scheduleMode === "daily") {
+            if (!dailyTimeVal) {
+              markInvalid("dailyScheduleTime");
+              errBox.textContent = "Daily call time is required";
+              return;
+            }
+            const result = await apiRequest(
+              `/patients/${schedulePatient.id}/schedule-daily`,
+              {
+                method: "POST",
+                body: JSON.stringify({
+                  call_time: dailyTimeVal,
+                  note: noteVal || null,
+                }),
+              },
+            );
+
+            closeModal(scheduleModal);
+            const remaining = Number(result.calls_remaining || 0);
+            showToast(
+              `🔄 Daily calls scheduled for ${schedulePatient.name}\n— ${remaining} days remaining`,
+            );
+          } else {
+            if (!dateVal) {
+              markInvalid("scheduleDate");
+              errBox.textContent = "Date is required";
+              return;
+            }
+            if (!timeVal) {
+              markInvalid("scheduleTime");
+              errBox.textContent = "Time is required";
+              return;
+            }
+            if (dateVal < todayIso()) {
+              markInvalid("scheduleDate");
+              errBox.textContent = "Date cannot be in the past";
+              return;
+            }
+
+            const scheduledAt = `${dateVal}T${timeVal}:00`;
+            await apiRequest(
+              `/scheduler/trigger-patient/${schedulePatient.id}`,
+              {
+                method: "POST",
+                body: JSON.stringify({
+                  scheduled_at: scheduledAt,
+                  schedule_type: "one_time",
+                  note: noteVal || null,
+                }),
+              },
+            );
+
+            closeModal(scheduleModal);
+            const local = new Date(`${dateVal}T${timeVal}:00`);
+            const when = `${local.toLocaleDateString([], { month: "short", day: "numeric" })} at ${local.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+            showToast(
+              `📅 Call scheduled for ${schedulePatient.name}\non ${when}`,
+            );
+          }
+
+          await Promise.all([loadDoctors(), loadPatientsForDoctor()]);
+        } catch (error) {
+          errBox.textContent = error.message || "Unable to schedule call";
+        } finally {
+          submitBtn.classList.remove("loading");
+          submitBtn.disabled = false;
+        }
+      }
+
+      async function stopDailyCallsForPatient() {
+        if (!schedulePatient) return;
+        const errBox = document.getElementById("scheduleError");
+        const stopBtn = document.getElementById("stopDailyCallsBtn");
+        errBox.textContent = "";
+        stopBtn.disabled = true;
+        try {
+          await apiRequest(`/patients/${schedulePatient.id}/schedule-daily`, {
+            method: "DELETE",
+          });
+          closeModal(scheduleModal);
+          showToast(`⛔ Daily calls stopped for ${schedulePatient.name}`);
+          await Promise.all([loadDoctors(), loadPatientsForDoctor()]);
+        } catch (error) {
+          errBox.textContent = error.message || "Unable to stop daily calls";
+        } finally {
+          stopBtn.disabled = false;
+        }
+      }
+
+      async function confirmInstantCall() {
+        if (!pendingInstantCall) return;
+        const { patient, button } = pendingInstantCall;
+        closeModal(instantCallModal);
+        pendingInstantCall = null;
+        await triggerImmediateCall(patient, button);
+      }
+
+      async function triggerImmediateCall(patient, button, options = {}) {
+        const silentSuccess = Boolean(options.silentSuccess);
+        let originalText = null;
+        if (button) {
+          originalText = button.textContent;
+          button.disabled = true;
+          button.classList.remove("btn-call-success");
+          button.innerHTML = `<span class="spinner" style="width:12px;height:12px;border-width:2px;"></span> Calling...`;
+        }
+        try {
+          await apiRequest(`/calls/trigger/${patient.id}`, { method: "POST" });
+          if (!silentSuccess) {
+            showToast(`📞 Aarogya is calling ${patient.name} now!`);
+          }
+          if (button) {
+            button.classList.add("btn-call-success");
+            button.textContent = "✅ Call Initiated";
+            setTimeout(() => {
+              button.classList.remove("btn-call-success");
+              button.classList.add("btn-call");
+              button.textContent = originalText || "📞 Call";
+              button.disabled = false;
+            }, 5000);
+          }
+        } catch (error) {
+          showToast(
+            "❌ Failed to initiate call.\nCheck Retell credits.",
+            "error",
+          );
+          if (button) {
+            button.textContent = originalText || "📞 Call";
+            button.disabled = false;
+          }
+        }
+      }
+
+      function openEditModal(patient) {
+        editPatient = patient;
+        document.getElementById("editTitle").textContent =
+          `Edit Patient — ${patient.name}`;
+        document.getElementById("editReadonlyName").textContent = patient.name;
+        document.getElementById("editReadonlyAge").textContent =
+          `${patient.age} years`;
+        document.getElementById("editReadonlyDiagnosis").textContent =
+          patient.diagnosis;
+        document.getElementById("editReadonlyDischarge").textContent =
+          formatDate(patient.discharge_date);
+        document.getElementById("editReadonlyFamilyContact").textContent =
+          patient.family_contact_phone || "Not provided";
+        document.getElementById("editReadonlyAddress").textContent =
+          patient.address || "Not provided";
+        document.getElementById("editPhone").value = patient.phone || "";
+        document.getElementById("editLanguage").value =
+          patient.language || "hindi";
+        document.getElementById("editRecoveryDays").value =
+          patient.recovery_days || 14;
+        document.getElementById("editError").textContent = "";
+        clearFieldErrors(editForm);
+        openModal(editModal);
+      }
+
+      async function handleEditSubmit(event) {
+        event.preventDefault();
+        if (!editPatient) return;
+
+        const errBox = document.getElementById("editError");
+        const submitBtn = document.getElementById("editSubmitBtn");
+        errBox.textContent = "";
+        clearFieldErrors(editForm);
+
+        const phone = document.getElementById("editPhone").value.trim();
+        const language = String(
+          document.getElementById("editLanguage").value || "",
+        )
+          .trim()
+          .toLowerCase();
+        const recoveryDays = Number(
+          document.getElementById("editRecoveryDays").value,
+        );
+
+        if (!validatePhone(phone)) {
+          markInvalid("editPhone");
+          errBox.textContent = "Phone must start with + and have 10-15 digits";
+          return;
+        }
+        if (!["hindi", "marathi"].includes(language)) {
+          markInvalid("editLanguage");
+          errBox.textContent = "Language must be Hindi or Marathi";
+          return;
+        }
+        if (
+          !Number.isFinite(recoveryDays) ||
+          recoveryDays < 1 ||
+          recoveryDays > 365
+        ) {
+          markInvalid("editRecoveryDays");
+          errBox.textContent = "Recovery days must be between 1 and 365";
+          return;
+        }
+
+        submitBtn.classList.add("loading");
+        submitBtn.disabled = true;
+        try {
+          await apiRequest(`/patients/${editPatient.id}`, {
+            method: "PATCH",
+            body: JSON.stringify({
+              phone: phone,
+              language: language,
+              recovery_days: recoveryDays,
+            }),
+          });
+          closeModal(editModal);
+          showToast("✅ Patient updated successfully");
+          await Promise.all([loadDoctors(), loadPatientsForDoctor()]);
+        } catch (error) {
+          if (error.status === 409) {
+            markInvalid("editPhone");
+            errBox.textContent =
+              "⚠️ This phone number belongs to another patient";
+          } else {
+            errBox.textContent = error.message || "Unable to update patient";
+          }
+        } finally {
+          submitBtn.classList.remove("loading");
+          submitBtn.disabled = false;
+        }
+      }
+
+      function renderHistoryCallItem(call, idx) {
+        const callDate = call.created_at || call.call_date || "";
+        const transcript = String(call.transcript || "").trim();
+        const summary = String(call.summary || "").trim();
+        const hasTranscript =
+          Boolean(transcript) && transcript.toLowerCase() !== "call initiated";
+        const hasSummary = Boolean(summary);
+        const symptoms = Array.isArray(call.symptoms_detected)
+          ? call.symptoms_detected
+          : [];
+        const mergedFlags = {
+          ...inferFlagsFromSymptoms(symptoms),
+          ...(call.flags || {}),
+        };
+        const riskScore = Number(call.risk_score || 0);
+        const riskLevel = normalizeRisk(call.risk_level);
+        const riskPct = Math.max(
+          0,
+          Math.min(100, Math.round((riskScore / 10) * 100)),
+        );
+        const risk = `${riskEmoji(riskLevel)} (${riskScore.toFixed(1)})`;
+        const statusClass = statusDotClass(call.status);
+        const statusLabel = String(call.status || "unknown").replaceAll(
+          "_",
+          " ",
+        );
+        const appointment = call.appointment || null;
+        let actionText = "✅ No action needed.";
+        if ((call.action_taken || "").toLowerCase() === "monitoring") {
+          actionText = "👀 Patient flagged for doctor review.";
+        } else if (
+          (call.action_taken || "").toLowerCase() === "appointment_booked"
+        ) {
+          const when = appointment?.scheduled_at
+            ? formatDateTime(appointment.scheduled_at)
+            : "time pending";
+          actionText = `📅 Appointment auto-booked${when ? ` (${when})` : ""}.`;
+        } else if ((call.action_taken || "").toLowerCase() === "opted_out") {
+          actionText = "🛑 Patient opted out from future follow-up calls.";
+        }
+        return `
+        <div class="history-item">
+          <div class="history-head">📞 Day ${call.recovery_day || "-"} — ${formatDateTime(callDate)}</div>
+          <div class="history-line">Duration: ${formatDuration(call.duration_seconds)}</div>
+          <div class="history-line">Status: <span class="status-dot ${statusClass}"></span>${statusLabel}</div>
+          <div class="history-line">Risk: ${risk}</div>
+          <div class="history-divider"></div>
+          <div class="history-tabs">
+            <button class="history-tab-btn active" data-history-tab="summary" data-call-index="${idx}">📋 Today's Call Report</button>
+            <button class="history-tab-btn" data-history-tab="transcript" data-call-index="${idx}">🗣️ Transcript</button>
+          </div>
+          <div id="summary-${idx}" class="history-panel">
+            ${
+              hasSummary
+                ? `
+                <div class="summary-card">
+                  <div class="summary-title">📋 Today's Call Report</div>
+                  <div>${summary}</div>
+                  <div class="summary-section">
+                    <div style="font-weight:700;">Risk Score</div>
+                    <div class="risk-meter"><div class="risk-meter-bar ${riskLevel}" style="width:${riskPct}%"></div></div>
+                    <div>${riskScore.toFixed(1)} / 10  ${riskEmoji(riskLevel).toUpperCase()}</div>
+                  </div>
+                  <div class="summary-section">
+                    <div style="font-weight:700;margin-bottom:6px;">Action Taken</div>
+                    <div>${actionText}</div>
+                  </div>
+                </div>
+                `
+                : hasTranscript
+                  ? `<div class="history-line">Generating today's call report...</div>`
+                  : `<div class="history-line">Call ended before transcript was recorded.</div>`
+            }
+          </div>
+          <div id="transcript-${idx}" class="history-panel hidden">
+            <div class="transcript-scroll">${parseTranscript(transcript)}</div>
+          </div>
+        </div>
+      `;
+      }
+
+      async function openHistoryModal(patient, autoGenerate = true) {
+        historyPatient = patient;
+        document.getElementById("historyTitle").textContent =
+          `Call History — ${patient.name}`;
+        const body = document.getElementById("historyBody");
+        body.innerHTML = `<div class="history-loading"><span class="spinner"></span>Loading call history...</div>`;
+        openModal(historyModal);
+
+        try {
+          const payload = await apiRequest(`/calls/history/${patient.id}`, {
+            method: "GET",
+          });
+          const calls = Array.isArray(payload.calls) ? payload.calls : [];
+
+          if (!calls.length) {
+            body.innerHTML = `<div class="history-line">No calls made yet for this patient.</div>`;
+            return;
+          }
+
+          body.innerHTML = `<div class="history-list">${calls.map((call, idx) => renderHistoryCallItem(call, idx)).join("")}</div>`;
+          body.querySelectorAll(".history-tab-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const idx = btn.getAttribute("data-call-index");
+              const tab = btn.getAttribute("data-history-tab");
+              const summaryPanel = document.getElementById(`summary-${idx}`);
+              const transcriptPanel = document.getElementById(
+                `transcript-${idx}`,
+              );
+              if (!summaryPanel || !transcriptPanel) return;
+              const parent = btn.parentElement;
+              if (parent) {
+                parent
+                  .querySelectorAll(".history-tab-btn")
+                  .forEach((tabBtn) => tabBtn.classList.remove("active"));
+              }
+              btn.classList.add("active");
+              const summaryActive = tab === "summary";
+              summaryPanel.classList.toggle("hidden", !summaryActive);
+              transcriptPanel.classList.toggle("hidden", summaryActive);
+            });
+          });
+
+          if (autoGenerate) {
+            const missing = calls.filter(
+              (call) =>
+                (!String(call.summary || "").trim() ||
+                  isTranscriptLikeSummary(call.summary)) &&
+                hasUsableTranscript(call.transcript),
+            );
+            if (missing.length) {
+              showToast("Generating today's call reports...");
+              let updated = false;
+              for (const call of missing) {
+                try {
+                  const generated = await ensureCallReportForCall(call);
+                  if (generated && generated.summary) {
+                    call.summary = generated.summary;
+                    call.risk_score = generated.risk_score;
+                    call.risk_level = generated.risk_level;
+                    call.symptoms_detected = generated.symptoms_detected || [];
+                    call.flags = generated.flags || {};
+                    call.action_taken = generated.action_taken || "none";
+                    updated = true;
+                  }
+                } catch (error) {
+                  showToast(
+                    `Failed to generate report for a call: ${error.message}`,
+                    "error",
+                  );
+                }
+              }
+              if (updated) {
+                showToast("✅ Today's call reports generated");
+                await openHistoryModal(patient, false);
+              }
+            }
+          }
+        } catch (error) {
+          body.innerHTML = `<div class="error-text">Failed to load call history: ${error.message}</div>`;
+        }
+      }
+
+      function actionLabel(action, report) {
+        const value = String(action || "none").toLowerCase();
+        if (value === "monitoring") return "👀 Monitoring";
+        if (value === "appointment_booked") return "📅 Appointment Booked";
+        if (value === "opted_out") return "🛑 Opted Out";
+        return "✅ None";
+      }
+
+      function reportRowClass(report) {
+        const status = safeStatus(report.status);
+        if (status === "no_answer") return "report-row noanswer-row";
+        const risk = normalizeRisk(report.risk_level);
+        if (risk === "high") return "report-row high-row";
+        if (risk === "medium") return "report-row medium-row";
+        return "report-row low-row";
+      }
+
+      function symptomsHtml(symptoms) {
+        const list = Array.isArray(symptoms) ? symptoms : [];
+        if (!list.length) return `<span class="chip">none</span>`;
+        return `<div class="symptom-chips">${list.map((symptom) => `<span class="chip">${symptom}</span>`).join("")}</div>`;
+      }
+
+      function setTopStats(data) {
+        document.getElementById("statTotalCalls").textContent =
+          `Today: ${Number(data?.calls_today?.total || 0)}`;
+        document.getElementById("statHighRisk").textContent =
+          `Today: ${Number(data?.risk_summary?.high || 0)}`;
+        document.getElementById("statMediumRisk").textContent =
+          `Today: ${Number(data?.risk_summary?.medium || 0)}`;
+        document.getElementById("statLowRisk").textContent =
+          `Today: ${Number(data?.risk_summary?.low || 0)}`;
+      }
+
+      async function loadReportStats() {
+        try {
+          const payload = await apiRequest("/dashboard/overview", {
+            method: "GET",
+          });
+          setTopStats(payload);
+        } catch (error) {
+          showToast(`Failed to load report stats: ${error.message}`, "error");
+        }
+      }
+
+      function applyClientReportFilters() {
+        const searchText = String(reportsSearchInput.value || "")
+          .trim()
+          .toLowerCase();
+        const customFrom =
+          reportsDateFilter.value === "custom"
+            ? reportsCustomDateFrom.value
+            : "";
+        const customTo =
+          reportsDateFilter.value === "custom" ? reportsCustomDateTo.value : "";
+
+        let filtered = [...reportsRaw];
+        if (searchText) {
+          filtered = filtered.filter((item) =>
+            String(item.patient_name || "")
+              .toLowerCase()
+              .includes(searchText),
+          );
+        }
+        if (customFrom || customTo) {
+          filtered = filtered.filter((item) => {
+            const itemDate = String(item.call_date || "").slice(0, 10);
+            if (!itemDate) return false;
+            if (customFrom && itemDate < customFrom) return false;
+            if (customTo && itemDate > customTo) return false;
+            return true;
+          });
+        }
+        filtered.sort((a, b) => {
+          const da = new Date(
+            a.created_at || `${a.call_date || ""}T${a.call_time || "00:00:00"}`,
+          ).getTime();
+          const db = new Date(
+            b.created_at || `${b.call_date || ""}T${b.call_time || "00:00:00"}`,
+          ).getTime();
+          return db - da;
+        });
+        reportsFiltered = filtered;
+        renderReportsTable();
+      }
+
+      function renderReportsTable() {
+        reportsTbody.innerHTML = "";
+        if (!reportsFiltered.length) {
+          reportsTableWrap.classList.add("hidden");
+          reportsEmpty.classList.remove("hidden");
+          return;
+        }
+        reportsTableWrap.classList.remove("hidden");
+        reportsEmpty.classList.add("hidden");
+
+        reportsFiltered.forEach((report) => {
+          const tr = document.createElement("tr");
+          tr.className = reportRowClass(report);
+          const status = safeStatus(report.status);
+          const risk = normalizeRisk(report.risk_level);
+          tr.innerHTML = `
+          <td>${report.patient_name} (${report.patient_age})</td>
+          <td>${report.doctor_name || "-"}</td>
+          <td>${formatReportDate(report.call_date, report.call_time, report.created_at)}</td>
+          <td><span class="status-pill ${status}">● ${statusLabel(status)}</span></td>
+          <td><span class="risk-pill ${risk}">${riskEmoji(risk)} (${Number(report.risk_score || 0).toFixed(1)})</span></td>
+          <td>${symptomsHtml(report.symptoms_detected)}</td>
+          <td>${actionLabel(report.action_taken, report)}</td>
+          <td><button class="btn btn-soft btn-inline view-report-btn" data-id="${report.call_log_id}">👁 View</button></td>
+        `;
+          reportsTbody.appendChild(tr);
+        });
+
+        reportsTbody.querySelectorAll(".view-report-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const report = reportsFiltered.find(
+              (item) => item.call_log_id === btn.getAttribute("data-id"),
+            );
+            if (!report) return;
+            openReportModal(report);
+          });
+        });
+      }
+
+      async function loadReports() {
+        if (!selectedDoctor) return;
+        reportsTbody.innerHTML = `<tr><td colspan="8">Loading reports...</td></tr>`;
+        reportsTableWrap.classList.remove("hidden");
+        reportsEmpty.classList.add("hidden");
+        try {
+          const riskLevel = reportsRiskFilter.value || "";
+          const dateMode = reportsDateFilter.value || "1";
+          const days = dateMode === "custom" ? 30 : Number(dateMode || 1);
+          const params = new URLSearchParams();
+          params.set("days", String(days));
+          params.set("doctor_id", selectedDoctor.id);
+          if (riskLevel) params.set("risk_level", riskLevel);
+          const payload = await apiRequest(
+            `/dashboard/reports/all?${params.toString()}`,
+            { method: "GET" },
+          );
+          reportsRaw = Array.isArray(payload.reports) ? payload.reports : [];
+          document.getElementById("statTotalCalls").textContent =
+            `Today: ${Number(payload.total || 0)}`;
+          document.getElementById("statHighRisk").textContent =
+            `Today: ${Number(payload.high_risk_count || 0)}`;
+          document.getElementById("statMediumRisk").textContent =
+            `Today: ${Number(payload.medium_risk_count || 0)}`;
+          document.getElementById("statLowRisk").textContent =
+            `Today: ${Number(payload.low_risk_count || 0)}`;
+          applyClientReportFilters();
+        } catch (error) {
+          reportsRaw = [];
+          reportsFiltered = [];
+          reportsTbody.innerHTML = `<tr><td colspan="8">Failed to load reports: ${error.message}</td></tr>`;
+        }
+      }
+
+      function extractPainScore(report) {
+        const symptoms = Array.isArray(report?.symptoms_detected)
+          ? report.symptoms_detected
+          : [];
+        for (const symptom of symptoms) {
+          const match = String(symptom).match(/pain\s*score\s*[:\-]?\s*(\d+)/i);
+          if (match) return Number(match[1]);
+        }
+        const transcript = String(report?.transcript || "");
+        const transcriptMatch = transcript.match(
+          /pain\s*(?:score)?\s*[:\-]?\s*(\d+)/i,
+        );
+        if (transcriptMatch) return Number(transcriptMatch[1]);
+        return null;
+      }
+
+      function renderFlags(report) {
+        const flags = report?.flags || {};
+        const value = flags || {};
+        const painScore = extractPainScore(report);
+        const painOn =
+          painScore != null
+            ? `🔴 Pain Score: ${painScore}`
+            : "🔴 Pain Score: High";
+        const painOff =
+          painScore != null
+            ? `🟢 Pain Score: ${painScore}`
+            : "🟢 Pain Score: Normal";
+        const rows = [
+          { key: "high_pain", on: painOn, off: painOff, isAlert: true },
+          {
+            key: "fever",
+            on: "🔴 Fever: Yes",
+            off: "🟢 Fever: No",
+            isAlert: true,
+          },
+          {
+            key: "missed_medication",
+            on: "🔴 Medication: Missed",
+            off: "🟢 Medication: Taken",
+            isAlert: true,
+          },
+          {
+            key: "confusion",
+            on: "🔴 Confusion: Yes",
+            off: "🟢 Confusion: No",
+            isAlert: true,
+          },
+          {
+            key: "shortness_of_breath",
+            on: "🔴 Breathlessness: Yes",
+            off: "🟢 Breathlessness: No",
+            isAlert: true,
+          },
+        ];
+        const chips = rows.map((row) => {
+          const flagged = Boolean(value[row.key]);
+          return `<span class="chip ${flagged ? "flagged" : "clear"}">${flagged ? row.on : row.off}</span>`;
+        });
+        document.getElementById("reportFlags").innerHTML = chips.join("");
+      }
+
+      function renderActionTaken(report) {
+        const action = String(report.action_taken || "none").toLowerCase();
+        const appointment = report.appointment;
+        if (action === "appointment_booked") {
+          const when = appointment?.scheduled_at
+            ? formatDateTime(appointment.scheduled_at)
+            : "time pending";
+          document.getElementById("reportAction").innerHTML =
+            `📅 Appointment automatically booked with ${report.doctor_name || "doctor"} for ${when}.`;
+          return;
+        }
+        if (action === "monitoring") {
+          document.getElementById("reportAction").innerHTML =
+            "👀 Patient flagged for doctor review.";
+          return;
+        }
+        if (action === "opted_out") {
+          document.getElementById("reportAction").innerHTML =
+            "🛑 Patient requested no further follow-up calls. Monitoring has been stopped.";
+          return;
+        }
+        document.getElementById("reportAction").innerHTML =
+          "✅ No action needed. Patient is recovering well.";
+      }
+
+      function parseTranscript(transcript) {
+        const text = String(transcript || "").trim();
+        if (!text || text.toLowerCase() === "call initiated") {
+          return `<div class="history-line">📵 No transcript available for this call.</div>`;
+        }
+        const lines = text
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean);
+        if (!lines.length)
+          return `<div class="history-line">📵 No transcript available for this call.</div>`;
+        return lines
+          .map((line) => {
+            if (/^(agent|aarogya)\s*:/i.test(line))
+              return `<div class="line-agent">🤖 Aarogya: ${line.split(":").slice(1).join(":").trim()}</div>`;
+            if (/^(patient|user)\s*:/i.test(line))
+              return `<div class="line-patient">👤 Patient: ${line.split(":").slice(1).join(":").trim()}</div>`;
+            return `<div class="line-agent">${line}</div>`;
+          })
+          .join("");
+      }
+
+      function hasUsableTranscript(text) {
+        const transcript = String(text || "").trim();
+        return (
+          Boolean(transcript) && transcript.toLowerCase() !== "call initiated"
+        );
+      }
+
+      function setReportView(view) {
+        const mode = view === "transcript" ? "transcript" : "report";
+        const summarySection = document.getElementById("reportSummarySection");
+        const transcriptSection = document.getElementById(
+          "reportTranscriptSection",
+        );
+        summarySection.style.display = mode === "report" ? "block" : "none";
+        transcriptSection.style.display =
+          mode === "transcript" ? "block" : "none";
+
+        document
+          .querySelectorAll("#reportViewTabs .history-tab-btn")
+          .forEach((btn) => {
+            btn.classList.toggle(
+              "active",
+              btn.getAttribute("data-report-view") === mode,
+            );
+          });
+      }
+
+      function updateReportSummaryLocally(callLogId, summary) {
+        reportsRaw = reportsRaw.map((item) => {
+          if (String(item.call_log_id) !== String(callLogId)) return item;
+          return { ...item, summary };
+        });
+        reportsFiltered = reportsFiltered.map((item) => {
+          if (String(item.call_log_id) !== String(callLogId)) return item;
+          return { ...item, summary };
+        });
+        if (
+          selectedReport &&
+          String(selectedReport.call_log_id) === String(callLogId)
+        ) {
+          selectedReport = { ...selectedReport, summary };
+        }
+      }
+
+      function updateReportRiskLocally(callLogId, patch) {
+        reportsRaw = reportsRaw.map((item) => {
+          if (String(item.call_log_id) !== String(callLogId)) return item;
+          return { ...item, ...patch };
+        });
+        reportsFiltered = reportsFiltered.map((item) => {
+          if (String(item.call_log_id) !== String(callLogId)) return item;
+          return { ...item, ...patch };
+        });
+        if (
+          selectedReport &&
+          String(selectedReport.call_log_id) === String(callLogId)
+        ) {
+          selectedReport = { ...selectedReport, ...patch };
+        }
+      }
+
+      function openReportModal(report) {
+        selectedReport = report;
+        const recoveryDay = Number(report.recovery_day || 1);
+        const totalDays = Number(report.recovery_days_total || 1);
+        const dayLabel = `Day ${recoveryDay} of ${totalDays}`;
+        const dateLabel = formatDate(report.call_date);
+        document.getElementById("reportModalTitle").textContent =
+          `${report.patient_name} — ${dayLabel} — ${dateLabel}`;
+        const riskLevel = normalizeRisk(report.risk_level);
+        const riskBadge = document.getElementById("reportRiskBadge");
+        riskBadge.className = `report-risk-badge ${riskLevel}`;
+        riskBadge.textContent = riskBadgeText(riskLevel, report.risk_score);
+
+        document.getElementById("reportSummary").textContent =
+          report.summary || "Generating today's call report...";
+        renderFlags(report);
+        renderActionTaken(report);
+
+        const transcriptWrap = document.getElementById("reportTranscriptWrap");
+        transcriptWrap.innerHTML = parseTranscript(report.transcript);
+        setReportView("report");
+
+        document.getElementById("reportDetails").textContent =
+          `Duration: ${formatDuration(report.duration_seconds)}  |  Status: ${statusLabel(report.status)}  |  Call ID: ${report.vapi_call_id || "-"}  |  Recovery Day: ${recoveryDay} of ${totalDays}`;
+
+        openModal(reportModal);
+
+        if (
+          (!String(report.summary || "").trim() ||
+            isTranscriptLikeSummary(report.summary)) &&
+          hasUsableTranscript(report.transcript)
+        ) {
+          ensureCallReportForCall(report)
+            .then((generated) => {
+              if (!generated || !generated.summary) return;
+              updateReportSummaryLocally(report.call_log_id, generated.summary);
+              updateReportRiskLocally(report.call_log_id, {
+                risk_score: generated.risk_score,
+                risk_level: generated.risk_level,
+                symptoms_detected: generated.symptoms_detected || [],
+                flags: generated.flags || {},
+                action_taken: generated.action_taken || "none",
+              });
+              renderReportsTable();
+              if (
+                selectedReport &&
+                String(selectedReport.call_log_id) ===
+                  String(report.call_log_id)
+              ) {
+                const riskLevel = normalizeRisk(generated.risk_level || "low");
+                const riskBadge = document.getElementById("reportRiskBadge");
+                riskBadge.className = `report-risk-badge ${riskLevel}`;
+                riskBadge.textContent = riskBadgeText(
+                  riskLevel,
+                  generated.risk_score || 0,
+                );
+                document.getElementById("reportSummary").textContent =
+                  generated.summary;
+                renderFlags({
+                  ...selectedReport,
+                  flags: generated.flags || {},
+                  symptoms_detected: generated.symptoms_detected || [],
+                });
+                renderActionTaken({
+                  ...selectedReport,
+                  action_taken: generated.action_taken || "none",
+                });
+              }
+              if (generated.doctor_call_initiated) {
+                showToast("🚨 High risk detected. Doctor call initiated.");
+              }
+            })
+            .catch((error) => {
+              document.getElementById("reportSummary").textContent =
+                "No call report available.";
+              showToast(`Failed to generate report: ${error.message}`, "error");
+            });
+        } else if (
+          !String(report.summary || "").trim() ||
+          isTranscriptLikeSummary(report.summary)
+        ) {
+          document.getElementById("reportSummary").textContent =
+            "No call report available.";
+        }
+      }
+
+      function wireEvents() {
+        doctorTabPatients.addEventListener("click", async () => {
+          await switchToPatients();
+        });
+        doctorTabReports.addEventListener("click", async () => {
+          await switchToReports();
+        });
+        doctorTabPatientsFromReports.addEventListener("click", async () => {
+          await switchToPatients();
+        });
+        doctorTabReportsFromReports.addEventListener("click", async () => {
+          await switchToReports();
+        });
+
+        document
+          .getElementById("openDoctorModalBtn")
+          .addEventListener("click", () => {
+            document.getElementById("doctorError").textContent = "";
+            clearFieldErrors(doctorForm);
+            openModal(doctorModal);
+          });
+
+        document
+          .getElementById("addFirstDoctorBtn")
+          .addEventListener("click", () => {
+            document.getElementById("doctorError").textContent = "";
+            clearFieldErrors(doctorForm);
+            openModal(doctorModal);
+          });
+
+        document
+          .getElementById("openPatientModalBtn")
+          .addEventListener("click", () => {
+            if (!selectedDoctor) return;
+            document.getElementById("patientError").textContent = "";
+            clearFieldErrors(patientForm);
+            document.getElementById("patientDoctorName").value =
+              selectedDoctor.name;
+            document.getElementById("patientDischargeDate").value = todayIso();
+            document
+              .getElementById("patientDischargeDate")
+              .setAttribute("max", todayIso());
+            openModal(patientModal);
+          });
+
+        document
+          .getElementById("addFirstPatientBtn")
+          .addEventListener("click", () => {
+            if (!selectedDoctor) return;
+            document.getElementById("patientError").textContent = "";
+            clearFieldErrors(patientForm);
+            document.getElementById("patientDoctorName").value =
+              selectedDoctor.name;
+            document.getElementById("patientDischargeDate").value = todayIso();
+            document
+              .getElementById("patientDischargeDate")
+              .setAttribute("max", todayIso());
+            openModal(patientModal);
+          });
+
+        document
+          .getElementById("backToDoctorsBtn")
+          .addEventListener("click", () => switchDoctorsView("doctors"));
+        document
+          .getElementById("backToDoctorsFromReportsBtn")
+          .addEventListener("click", () => switchDoctorsView("doctors"));
+
+        document
+          .getElementById("doctorCancelBtn")
+          .addEventListener("click", () => closeModal(doctorModal));
+        document
+          .getElementById("patientCancelBtn")
+          .addEventListener("click", () => closeModal(patientModal));
+        document
+          .getElementById("scheduleCancelBtn")
+          .addEventListener("click", () => closeModal(scheduleModal));
+        document
+          .getElementById("editCancelBtn")
+          .addEventListener("click", () => closeModal(editModal));
+        document
+          .getElementById("historyCloseBtn")
+          .addEventListener("click", () => closeModal(historyModal));
+        document
+          .getElementById("toggleOneTime")
+          .addEventListener("click", () => setScheduleMode("one_time"));
+        document.getElementById("toggleDaily").addEventListener("click", () => {
+          setScheduleMode("daily");
+          if (schedulePatient) {
+            renderDailyInfoBox(
+              schedulePatient,
+              document.getElementById("dailyScheduleTime").value || "09:00",
+            );
+          }
+        });
+        document
+          .getElementById("dailyScheduleTime")
+          .addEventListener("change", () => {
+            if (schedulePatient) {
+              renderDailyInfoBox(
+                schedulePatient,
+                document.getElementById("dailyScheduleTime").value || "09:00",
+              );
+            }
+          });
+        document
+          .getElementById("stopDailyCallsBtn")
+          .addEventListener("click", stopDailyCallsForPatient);
+        document
+          .getElementById("instantCallCancelBtn")
+          .addEventListener("click", () => {
+            pendingInstantCall = null;
+            closeModal(instantCallModal);
+          });
+        document
+          .getElementById("instantCallConfirmBtn")
+          .addEventListener("click", confirmInstantCall);
+        document
+          .getElementById("reportCloseBtn")
+          .addEventListener("click", () => closeModal(reportModal));
+        document
+          .getElementById("reanalyzeRiskBtn")
+          .addEventListener("click", async (event) => {
+            if (!selectedReport) return;
+            if (!hasUsableTranscript(selectedReport.transcript)) {
+              showToast(
+                "No usable transcript available for risk re-analysis.",
+                "error",
+              );
+              return;
+            }
+
+            const btn = event.currentTarget;
+            btn.classList.add("loading");
+            btn.disabled = true;
+            try {
+              showToast("Analyzing risk with Puter...");
+              const analyzed = await analyzeRiskWithPuter(selectedReport);
+              const saved = await saveRiskAssessment(
+                selectedReport.call_log_id,
+                analyzed,
+              );
+              const patch = {
+                risk_score: saved.risk_score,
+                risk_level: saved.risk_level,
+                symptoms_detected: saved.symptoms_detected || [],
+                flags: saved.flags || {},
+                summary: saved.summary || selectedReport.summary,
+                action_taken: saved.action_taken || selectedReport.action_taken,
+              };
+              updateReportRiskLocally(selectedReport.call_log_id, patch);
+              renderReportsTable();
+
+              if (
+                selectedReport &&
+                String(selectedReport.call_log_id) === String(saved.call_log_id)
+              ) {
+                const riskLevel = normalizeRisk(saved.risk_level);
+                const riskBadge = document.getElementById("reportRiskBadge");
+                riskBadge.className = `report-risk-badge ${riskLevel}`;
+                riskBadge.textContent = riskBadgeText(
+                  riskLevel,
+                  saved.risk_score,
+                );
+                document.getElementById("reportSummary").textContent =
+                  patch.summary || "No call report available.";
+                renderFlags({ ...selectedReport, ...patch });
+                renderActionTaken({ ...selectedReport, ...patch });
+              }
+              showToast("✅ Risk re-analysis saved");
+            } catch (error) {
+              showToast(`Risk re-analysis failed: ${error.message}`, "error");
+            } finally {
+              btn.classList.remove("loading");
+              btn.disabled = false;
+            }
+          });
+        document
+          .getElementById("callAgainBtn")
+          .addEventListener("click", async () => {
+            if (!selectedReport) return;
+            await triggerImmediateCall(
+              {
+                id: selectedReport.patient_id,
+                name: selectedReport.patient_name,
+              },
+              null,
+              { silentSuccess: true },
+            );
+            showToast("📞 Initiating follow-up call...");
+          });
+        document
+          .querySelectorAll("#reportViewTabs .history-tab-btn")
+          .forEach((btn) => {
+            btn.addEventListener("click", () => {
+              setReportView(btn.getAttribute("data-report-view"));
+            });
+          });
+
+        doctorForm.addEventListener("submit", handleDoctorSubmit);
+        patientForm.addEventListener("submit", handlePatientSubmit);
+        scheduleForm.addEventListener("submit", handleScheduleSubmit);
+        editForm.addEventListener("submit", handleEditSubmit);
+
+        reportsRiskFilter.addEventListener("change", loadReports);
+        reportsDateFilter.addEventListener("change", async () => {
+          const isCustom = reportsDateFilter.value === "custom";
+          customDateWrap.classList.toggle("hidden", !isCustom);
+          await loadReports();
+        });
+        reportsCustomDateFrom.addEventListener(
+          "change",
+          applyClientReportFilters,
+        );
+        reportsCustomDateTo.addEventListener(
+          "change",
+          applyClientReportFilters,
+        );
+        reportsSearchInput.addEventListener("input", applyClientReportFilters);
+
+        [
+          doctorModal,
+          patientModal,
+          scheduleModal,
+          editModal,
+          historyModal,
+          instantCallModal,
+          reportModal,
+        ].forEach((modal) => {
+          modal.addEventListener("click", (event) => {
+            if (event.target === modal) closeModal(modal);
+          });
+        });
+      }
+
+      async function init() {
+        wireEvents();
+        document
+          .getElementById("patientDischargeDate")
+          .setAttribute("max", todayIso());
+        document.getElementById("patientDischargeDate").value = todayIso();
+        reportsDateFilter.value = "30";
+        reportsCustomDateFrom.value = todayIso();
+        reportsCustomDateTo.value = todayIso();
+        customDateWrap.classList.add("hidden");
+        const healthy = await checkApiStatus();
+        if (!healthy) return;
+        switchDoctorsView("doctors");
+        await loadDoctors();
+        setInterval(checkApiStatus, 30000);
+        reportsRefreshTimer = setInterval(() => {
+          if (currentDoctorsView === "reports") {
+            loadReportStats();
+            loadReports();
+          }
+        }, 60000);
+      }
+
+      init();
+    </script>
+  </body>
+</html>

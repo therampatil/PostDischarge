@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+anthropic
+supabase
+apscheduler
+python-dotenv
+httpx
+pydantic

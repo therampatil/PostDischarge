@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post-Discharge Doctor Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1d2733;
+      --muted: #5d6b7a;
+      --high: #ffe7e7;
+      --medium: #fff8dd;
+      --low: #e8f8ea;
+      --accent: #0f6ab4;
+      --border: #dbe3ea;
+      --success: #1f9d55;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #edf3fa 0%, #f7fbff 100%);
+      color: var(--text);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    h3 {
+      margin-top: 0;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .card, .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 4px 16px rgba(8, 35, 66, 0.06);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .card .value {
+      margin-top: 8px;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .card.high-risk .value {
+      color: #b51d1d;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    tr.high { background: var(--high); }
+    tr.medium { background: var(--medium); }
+    tr.low { background: var(--low); }
+
+    .footer {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .error {
+      color: #b51d1d;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .toast {
+      margin-top: 8px;
+      color: var(--success);
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+
+    button {
+      cursor: pointer;
+      background: var(--accent);
+      color: white;
+      border: none;
+    }
+
+    button.secondary {
+      background: #a83232;
+    }
+
+    @media (min-width: 1100px) {
+      .layout {
+        grid-template-columns: 1.2fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Doctor Dashboard</h1>
+  <div class="subtitle" id="snapshot-date">Loading today's snapshot...</div>
+
+  <section class="cards">
+    <div class="card">
+      <h3>Total Active Patients</h3>
+      <div class="value" id="total-active">-</div>
+    </div>
+    <div class="card high-risk">
+      <h3>High Risk Today</h3>
+      <div class="value" id="high-risk">-</div>
+    </div>
+    <div class="card">
+      <h3>Calls Completed</h3>
+      <div class="value" id="calls-completed">-</div>
+    </div>
+    <div class="card">
+      <h3>Appointments Booked</h3>
+      <div class="value" id="appointments">-</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>Register New Patient</h3>
+    <form id="register-form">
+      <div class="form-grid">
+        <div>
+          <label>Patient Name</label>
+          <input id="f-name" required />
+        </div>
+        <div>
+          <label>Phone Number</label>
+          <input id="f-phone" placeholder="+91XXXXXXXXXX" required />
+        </div>
+        <div>
+          <label>Age</label>
+          <input id="f-age" type="number" min="0" max="120" required />
+        </div>
+        <div>
+          <label>Language</label>
+          <select id="f-language" required>
+            <option value="hindi">Hindi</option>
+            <option value="marathi">Marathi</option>
+          </select>
+        </div>
+        <div>
+          <label>Diagnosis</label>
+          <input id="f-diagnosis" required />
+        </div>
+        <div>
+          <label>Discharge Date</label>
+          <input id="f-discharge" type="date" required />
+        </div>
+        <div>
+          <label>Recovery Days</label>
+          <input id="f-recovery" type="number" min="1" value="14" required />
+        </div>
+        <div>
+          <label>Doctor</label>
+          <select id="f-doctor" required></select>
+        </div>
+      </div>
+      <div style="margin-top: 10px; display: flex; gap: 10px; align-items: center;">
+        <button type="submit" style="max-width: 240px;">Register Patient</button>
+        <span class="toast" id="form-toast"></span>
+      </div>
+      <div class="error" id="form-error"></div>
+    </form>
+  </section>
+
+  <div class="layout">
+    <section class="panel">
+      <h3>Patients Needing Attention</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Risk Level</th>
+            <th>Symptoms</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="attention-table-body"></tbody>
+      </table>
+      <div class="footer" id="refresh-note">Auto-refresh every 60 seconds</div>
+      <div class="error" id="overview-error"></div>
+    </section>
+
+    <section class="panel">
+      <h3>Active Patients</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Language</th>
+            <th>Risk</th>
+            <th>Doctor</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="patients-table-body"></tbody>
+      </table>
+      <div class="error" id="patients-error"></div>
+    </section>
+  </div>
+
+  <script>
+    function todayISO() {
+      const now = new Date();
+      const tz = now.getTimezoneOffset() * 60000;
+      return new Date(now - tz).toISOString().slice(0, 10);
+    }
+
+    async function loadOverview() {
+      const errorBox = document.getElementById("overview-error");
+      errorBox.textContent = "";
+
+      try {
+        const response = await fetch("/dashboard/overview");
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+        const data = await response.json();
+
+        document.getElementById("snapshot-date").textContent = "Snapshot Date: " + data.date;
+        document.getElementById("total-active").textContent = data.total_active_patients;
+        document.getElementById("high-risk").textContent = data.risk_summary?.high ?? 0;
+        document.getElementById("calls-completed").textContent = data.calls_today?.completed ?? 0;
+        document.getElementById("appointments").textContent = data.appointments_today ?? 0;
+
+        const tbody = document.getElementById("attention-table-body");
+        tbody.innerHTML = "";
+
+        const rows = data.patients_needing_attention || [];
+        if (rows.length === 0) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = "<td colspan=\"4\">No patients need urgent attention right now.</td>";
+          tbody.appendChild(tr);
+          return;
+        }
+
+        rows.forEach((patient) => {
+          const tr = document.createElement("tr");
+          const risk = (patient.risk_level || "low").toLowerCase();
+          tr.className = risk === "high" ? "high" : risk === "medium" ? "medium" : "low";
+          const symptoms = Array.isArray(patient.symptoms) ? patient.symptoms.join(", ") : "";
+
+          tr.innerHTML = `
+            <td>${patient.patient_name || "-"}</td>
+            <td>${patient.risk_level || "-"}</td>
+            <td>${symptoms || "-"}</td>
+            <td>${patient.action_taken || "-"}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        errorBox.textContent = "Failed to load overview: " + err.message;
+      }
+    }
+
+    async function loadDoctors() {
+      const select = document.getElementById("f-doctor");
+      select.innerHTML = "";
+
+      const response = await fetch("/doctors");
+      if (!response.ok) {
+        throw new Error("Unable to load doctors");
+      }
+
+      const payload = await response.json();
+      const doctors = payload.doctors || [];
+      if (doctors.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "No doctors found";
+        select.appendChild(opt);
+        return;
+      }
+
+      doctors.forEach((doctor) => {
+        const opt = document.createElement("option");
+        opt.value = doctor.id;
+        opt.textContent = `${doctor.name} (${doctor.specialty})`;
+        select.appendChild(opt);
+      });
+    }
+
+    async function loadPatients() {
+      const errorBox = document.getElementById("patients-error");
+      errorBox.textContent = "";
+
+      try {
+        const [patientsRes, doctorsRes] = await Promise.all([
+          fetch("/patients"),
+          fetch("/doctors")
+        ]);
+        if (!patientsRes.ok) throw new Error("Patients API failed");
+        if (!doctorsRes.ok) throw new Error("Doctors API failed");
+
+        const patientsPayload = await patientsRes.json();
+        const doctorsPayload = await doctorsRes.json();
+
+        const doctorMap = {};
+        (doctorsPayload.doctors || []).forEach((d) => {
+          doctorMap[d.id] = d.name;
+        });
+
+        const tbody = document.getElementById("patients-table-body");
+        tbody.innerHTML = "";
+
+        const patients = patientsPayload.patients || [];
+        if (patients.length === 0) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = "<td colspan=\"5\">No active patients found.</td>";
+          tbody.appendChild(tr);
+          return;
+        }
+
+        patients.forEach((patient) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${patient.name}</td>
+            <td>${patient.language}</td>
+            <td>${patient.latest_risk_level || "-"}</td>
+            <td>${doctorMap[patient.doctor_id] || patient.doctor_id}</td>
+            <td><button class="secondary" data-id="${patient.id}" style="max-width:140px;">Stop Monitoring</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll("button[data-id]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const patientId = btn.getAttribute("data-id");
+            const ok = window.confirm("Stop monitoring this patient?");
+            if (!ok) return;
+
+            const res = await fetch(`/patients/${patientId}/deactivate`, { method: "DELETE" });
+            if (!res.ok) {
+              const err = await res.json().catch(() => ({}));
+              throw new Error(err.detail || "Failed to deactivate patient");
+            }
+            await loadPatients();
+            await loadOverview();
+          });
+        });
+      } catch (err) {
+        errorBox.textContent = "Failed to load patients: " + err.message;
+      }
+    }
+
+    function wireForm() {
+      const form = document.getElementById("register-form");
+      const toast = document.getElementById("form-toast");
+      const errorBox = document.getElementById("form-error");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        toast.textContent = "";
+        errorBox.textContent = "";
+
+        const payload = {
+          name: document.getElementById("f-name").value,
+          phone: document.getElementById("f-phone").value,
+          age: Number(document.getElementById("f-age").value),
+          language: document.getElementById("f-language").value,
+          diagnosis: document.getElementById("f-diagnosis").value,
+          discharge_date: document.getElementById("f-discharge").value,
+          recovery_days: Number(document.getElementById("f-recovery").value),
+          doctor_id: document.getElementById("f-doctor").value,
+        };
+
+        try {
+          const response = await fetch("/patients/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.detail || "Registration failed");
+          }
+
+          toast.textContent = data.first_call_triggered
+            ? `✅ ${data.name} registered. First call triggered!`
+            : `✅ ${data.name} registered successfully.`;
+
+          form.reset();
+          document.getElementById("f-discharge").value = todayISO();
+          document.getElementById("f-recovery").value = 14;
+
+          await loadPatients();
+          await loadOverview();
+        } catch (err) {
+          errorBox.textContent = err.message;
+        }
+      });
+    }
+
+    async function init() {
+      document.getElementById("f-discharge").value = todayISO();
+      wireForm();
+      await loadDoctors();
+      await loadOverview();
+      await loadPatients();
+      setInterval(async () => {
+        await loadOverview();
+        await loadPatients();
+      }, 60000);
+    }
+
+    init();
+  </script>
+</body>
+</html>
